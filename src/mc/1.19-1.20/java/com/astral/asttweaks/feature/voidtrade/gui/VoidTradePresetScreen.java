@@ -1,7 +1,7 @@
 package com.astral.asttweaks.feature.voidtrade.gui;
 
 import com.astral.asttweaks.ASTTweaks;
-import com.astral.asttweaks.feature.FeatureManager;
+import com.astral.asttweaks.feature.voidtrade.VoidTradeFeature;
 import com.astral.asttweaks.feature.voidtrade.VoidTradeConfig;
 import com.astral.asttweaks.feature.voidtrade.VoidTradePreset;
 import com.astral.asttweaks.util.McClient;
@@ -48,7 +48,7 @@ public class VoidTradePresetScreen extends CompatScreen {
     public VoidTradePresetScreen(VoidTradeWorkflowScreen editor) {
         super(Component.translatable(KEY + "title"));
         this.editor = editor;
-        this.config = FeatureManager.getInstance().getVoidTradeFeature().getConfig();
+        this.config = VoidTradeFeature.get().getConfig();
     }
 
     @Override

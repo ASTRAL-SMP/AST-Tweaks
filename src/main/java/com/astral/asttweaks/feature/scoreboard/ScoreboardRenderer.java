@@ -5,16 +5,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import com.astral.asttweaks.util.McClient;
 import com.astral.asttweaks.util.gui.Gfx;
 import net.minecraft.network.chat.Component;
-//? if >=1.20.3 {
-import net.minecraft.network.chat.numbers.NumberFormat;
-import net.minecraft.network.chat.numbers.StyledFormat;
-import net.minecraft.world.scores.PlayerScoreEntry;
-//?} else {
-/*import net.minecraft.ChatFormatting;
-import net.minecraft.world.scores.Score;
-*///?}
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
@@ -40,11 +33,7 @@ public class ScoreboardRenderer {
 
         // F3デバッグ画面が表示中なら非表示
         Minecraft client = Minecraft.getInstance();
-        //? if >=26.1 {
-        if (client.debugEntries.isOverlayVisible()) {
-        //?} else {
-        /*if (client.options.renderDebug) {
-        *///?}
+        if (McClient.isDebugOverlayVisible()) {
             return true; // F3画面表示中はスコアボードを非表示
         }
         Scoreboard scoreboard = objective.getScoreboard();
@@ -200,20 +189,7 @@ public class ScoreboardRenderer {
 
     /** 表示対象のスコアを値の降順（同値は名前順）で返す */
     private static List<ScoreEntry> collectScores(Scoreboard scoreboard, Objective objective) {
-        List<ScoreEntry> entries = new java.util.ArrayList<>();
-        //? if >=1.20.3 {
-        NumberFormat numberFormat = objective.numberFormatOrDefault(StyledFormat.SIDEBAR_DEFAULT);
-        for (PlayerScoreEntry score : scoreboard.listPlayerScores(objective)) {
-            if (score.isHidden()) continue;
-            entries.add(new ScoreEntry(score.owner(), score.ownerName(), score.value(), score.formatValue(numberFormat)));
-        }
-        //?} else {
-        /*for (Score score : scoreboard.getPlayerScores(objective)) {
-            if (score.getOwner() == null || score.getOwner().startsWith("#")) continue;
-            entries.add(new ScoreEntry(score.getOwner(), Component.literal(score.getOwner()), score.getScore(),
-                    Component.literal(String.valueOf(score.getScore())).withStyle(ChatFormatting.RED)));
-        }
-        *///?}
+        List<ScoreEntry> entries = ScoreboardAccess.scores(scoreboard, objective);
         entries.sort((a, b) -> {
             if (a.value() != b.value()) {
                 return Integer.compare(b.value(), a.value());

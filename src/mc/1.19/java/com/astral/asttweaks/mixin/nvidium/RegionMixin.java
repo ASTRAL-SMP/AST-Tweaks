@@ -1,6 +1,5 @@
 package com.astral.asttweaks.mixin.nvidium;
 
-import com.astral.asttweaks.feature.FeatureManager;
 import com.astral.asttweaks.feature.nvidiumchunkfix.NvidiumChunkFixFeature;
 import com.astral.asttweaks.feature.nvidiumchunkfix.RegionCountFix;
 import org.spongepowered.asm.mixin.Final;
@@ -37,7 +36,7 @@ public abstract class RegionMixin {
         index = 0
     )
     private int asttweaks$encodeSectionCount(int count) {
-        NvidiumChunkFixFeature feature = FeatureManager.getInstance().getNvidiumChunkFixFeature();
+        NvidiumChunkFixFeature feature = NvidiumChunkFixFeature.get();
         boolean enabled = feature != null && feature.isEnabled();
         return RegionCountFix.encodeCount(this.id, count, this.rx, this.ry, this.rz, enabled);
     }

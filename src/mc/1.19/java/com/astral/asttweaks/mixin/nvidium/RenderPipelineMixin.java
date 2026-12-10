@@ -1,6 +1,5 @@
 package com.astral.asttweaks.mixin.nvidium;
 
-import com.astral.asttweaks.feature.FeatureManager;
 import com.astral.asttweaks.feature.nvidiumchunkfix.EvictedSections;
 import com.astral.asttweaks.feature.nvidiumchunkfix.NvidiumChunkFixFeature;
 import com.astral.asttweaks.feature.nvidiumchunkfix.NvidiumRegionManagerExt;
@@ -92,7 +91,7 @@ public abstract class RenderPipelineMixin {
 
     @Unique
     private static boolean asttweaks$isFixEnabled() {
-        NvidiumChunkFixFeature feature = FeatureManager.getInstance().getNvidiumChunkFixFeature();
+        NvidiumChunkFixFeature feature = NvidiumChunkFixFeature.get();
         return feature != null && feature.isEnabled();
     }
 }

@@ -1,6 +1,5 @@
 package com.astral.asttweaks.mixin.nvidium;
 
-import com.astral.asttweaks.feature.FeatureManager;
 import com.astral.asttweaks.feature.nvidiumchunkfix.NvidiumChunkFixFeature;
 import com.astral.asttweaks.feature.nvidiumchunkfix.NvidiumRegionManagerExt;
 import com.astral.asttweaks.feature.nvidiumchunkfix.RegionCountFix;
@@ -36,7 +35,7 @@ public abstract class RegionManagerMixin implements NvidiumRegionManagerExt {
     private int asttweaks$onRegionIdReleased(int regionId) {
         RegionCountFix.onRegionReleased(regionId);
         if (asttweaks$releaseListener != null) {
-            NvidiumChunkFixFeature feature = FeatureManager.getInstance().getNvidiumChunkFixFeature();
+            NvidiumChunkFixFeature feature = NvidiumChunkFixFeature.get();
             if (feature != null && feature.isEnabled()) {
                 asttweaks$releaseListener.accept(regionId);
             }

@@ -1,6 +1,6 @@
 package com.astral.asttweaks.mixin.nvidium;
 
-import com.astral.asttweaks.compat.NvidiumCompat;
+import com.astral.asttweaks.compat.NvidiumRegionPatch;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -24,7 +24,7 @@ public class NvidiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return NvidiumCompat.isRegionPatchSupported();
+        return NvidiumRegionPatch.isSupported();
     }
 
     @Override

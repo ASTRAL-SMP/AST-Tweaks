@@ -4,6 +4,7 @@ import com.astral.asttweaks.ASTTweaks;
 import com.astral.asttweaks.compat.ItemScrollerCompat;
 import com.astral.asttweaks.config.ModConfig;
 import com.astral.asttweaks.feature.Feature;
+import com.astral.asttweaks.feature.FeatureManager;
 import com.astral.asttweaks.feature.automove.MoveDirection;
 import com.astral.asttweaks.mixin.MerchantScreenAccessor;
 import com.astral.asttweaks.mixin.MerchantScreenHandlerAccessor;
@@ -54,6 +55,11 @@ import java.util.Set;
  * 1 tick に 1 ステップずつ進め、末尾まで来たら先頭に戻ってループする。
  */
 public class VoidTradeFeature implements Feature {
+    /** 登録済みの Void Trade 機能 */
+    public static VoidTradeFeature get() {
+        return (VoidTradeFeature) FeatureManager.getInstance().getFeature("voidtrade");
+    }
+
     private static final double ARRIVE_DISTANCE = 0.35;
     private static final double SPRINT_STOP_DISTANCE = 1.5;
     private static final double TELEPORT_DISTANCE_SQUARED = 8.0 * 8.0;   // 1 tick でこれ以上動いたらテレポートとみなす

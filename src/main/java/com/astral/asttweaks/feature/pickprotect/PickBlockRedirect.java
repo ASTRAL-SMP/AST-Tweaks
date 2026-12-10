@@ -1,14 +1,9 @@
-package com.astral.asttweaks.mixin;
+package com.astral.asttweaks.feature.pickprotect;
 
 import com.astral.asttweaks.ASTTweaks;
 import com.astral.asttweaks.feature.FeatureManager;
-import com.astral.asttweaks.feature.pickprotect.PickProtectConfig;
-import com.astral.asttweaks.feature.pickprotect.PickProtectFeature;
 import com.astral.asttweaks.util.McClient;
 import net.minecraft.client.Minecraft;
-//? if <26.1 {
-/*import net.minecraft.client.gui.screens.Screen;
-*///?}
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -21,52 +16,42 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Reroutes the vanilla Pick Block action so it lands in a non-protected hotbar
  * slot whenever vanilla's swappable slot would be protected. If no non-protected
  * destination is reachable (e.g. the only empty hotbar slot is protected), the
- * action is cancelled with a HUD message.
+ * action is cancelled with a HUD message. Called from PickBlockMixin.
  */
-@Mixin(Minecraft.class)
-public abstract class PickBlockMixin {
+public final class PickBlockRedirect {
     private static final int HOTBAR_SIZE = 9;
 
-    //? if >=1.21.4 {
-    @Inject(method = "pickBlockOrEntity", at = @At("HEAD"), cancellable = true)
-    //?} else {
-    /*@Inject(method = "pickBlock", at = @At("HEAD"), cancellable = true)
-    *///?}
-    private void asttweaks$onPickBlockOrEntity(CallbackInfo ci) {
+    private PickBlockRedirect() {}
+
+    /**
+     * バニラのピックブロック処理の直前に呼ぶ。必要なら選択スロットを保護されていないスロットへ移す。
+     * @return true ならバニラのピックをキャンセルする（移せる先が無い）
+     */
+    public static boolean beforePick(Minecraft client) {
         PickProtectFeature feature = (PickProtectFeature) FeatureManager.getInstance().getFeature("pickprotect");
-        if (feature == null || !feature.isEnabled()) return;
+        if (feature == null || !feature.isEnabled()) return false;
 
         PickProtectConfig cfg = feature.getConfig();
-        if (cfg.getProtectedSlots().isEmpty()) return;
+        if (cfg.getProtectedSlots().isEmpty()) return false;
 
-        Minecraft client = (Minecraft) (Object) this;
         LocalPlayer player = client.player;
         Level world = client.level;
-        if (player == null || world == null) return;
+        if (player == null || world == null) return false;
 
         HitResult hit = client.hitResult;
-        if (hit == null || hit.getType() == HitResult.Type.MISS) return;
+        if (hit == null || hit.getType() == HitResult.Type.MISS) return false;
 
         // Mirrors ServerGamePacketListenerImpl#handlePickItemFromBlock / #tryPickItem,
         // which decide the destination slot on the server.
-        //? if >=26.1 {
-        boolean creative = player.hasInfiniteMaterials();
-        boolean includeData = creative && client.hasControlDown();
-        //?} else {
-        /*boolean creative = player.getAbilities().instabuild;
-        boolean includeData = creative && Screen.hasControlDown();
-        *///?}
+        boolean creative = PickBlockRules.isCreative(player);
+        boolean includeData = creative && PickBlockRules.isControlDown(client);
         ItemStack pickStack = resolvePickStack(hit, world, creative, includeData);
-        if (pickStack == null || pickStack.isEmpty()) return;
+        if (pickStack == null || pickStack.isEmpty()) return false;
 
         // Creative Ctrl-pick on a block-with-entity enriches the stack with the
         // BlockEntity data before the server looks it up, so the "already in hotbar"
@@ -80,20 +65,19 @@ public abstract class PickBlockMixin {
         if (!blockEntityPick) {
             int existing = inv.findSlotMatchingItem(pickStack);
             // Already on the hotbar — the server just re-selects it, no overwrite.
-            if (Inventory.isHotbarSlot(existing)) return;
+            if (Inventory.isHotbarSlot(existing)) return false;
             // Survival mode with no matching item — the server does nothing.
-            if (!creative && existing == -1) return;
+            if (!creative && existing == -1) return false;
         }
 
         int vanillaDest = inv.getSuitableHotbarSlot();
-        if (!cfg.isSlotProtected(vanillaDest)) return;
+        if (!cfg.isSlotProtected(vanillaDest)) return false;
 
         int redirect = findRedirectSlot(inv, cfg);
         if (redirect < 0) {
-            ci.cancel();
             McClient.overlay(player, Component.translatable(
                     "message." + ASTTweaks.MOD_ID + ".pickprotect.blocked"));
-            return;
+            return true;
         }
 
         // Set selectedSlot to the slot we want the pick to land in. Vanilla's
@@ -106,7 +90,8 @@ public abstract class PickBlockMixin {
             // here before the server handles the upcoming PickItemFromBlock/Entity packet.
             player.connection.send(new ServerboundSetCarriedItemPacket(redirect));
         }
-        // Let vanilla pickBlockOrEntity proceed.
+        // Let vanilla's pick proceed.
+        return false;
     }
 
     private static ItemStack resolvePickStack(HitResult hit, Level world, boolean creative, boolean includeData) {
@@ -115,17 +100,10 @@ public abstract class PickBlockMixin {
             BlockPos pos = ((BlockHitResult) hit).getBlockPos();
             BlockState state = world.getBlockState(pos);
             if (state.isAir()) return ItemStack.EMPTY;
-            //? if >=1.21.4 {
-            return state.getCloneItemStack(world, pos, includeData);
-            //?} else {
-            /*return state.getBlock().getCloneItemStack(world, pos, state);
-            *///?}
+            return PickBlockRules.blockStack(state, world, pos, includeData);
         }
         if (type == HitResult.Type.ENTITY) {
-            //? if <1.21.4 {
-            /*// 旧版はクリエイティブ以外でエンティティをピックしない
-            if (!creative) return ItemStack.EMPTY;
-            *///?}
+            if (!PickBlockRules.canPickEntity(creative)) return ItemStack.EMPTY;
             Entity entity = ((EntityHitResult) hit).getEntity();
             ItemStack stack = entity.getPickResult();
             return stack != null ? stack : ItemStack.EMPTY;

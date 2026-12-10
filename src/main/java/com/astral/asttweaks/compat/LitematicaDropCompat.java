@@ -33,14 +33,7 @@ public final class LitematicaDropCompat {
      * used as a fallback so a drop still follows the visible hierarchy even when
      * the list widget cannot be reached.
      */
-    //? if >=26.1 {
-    public static File resolveBrowserDirectory(Path currentDirectoryPath, String browserContext, Path defaultDirectoryPath) {
-    //?} else {
-    /*public static File resolveBrowserDirectory(File currentDirectoryPath, String browserContext, File defaultDirectoryPath) {
-    *///?}
-        File currentDirectory = toFile(currentDirectoryPath);
-        File defaultDirectory = toFile(defaultDirectoryPath);
-
+    public static File resolveBrowserDirectory(File currentDirectory, String browserContext, File defaultDirectory) {
         if (isUsableDirectory(currentDirectory)) {
             return currentDirectory;
         }
@@ -55,6 +48,11 @@ public final class LitematicaDropCompat {
         }
 
         return isUsableDirectory(defaultDirectory) ? defaultDirectory : null;
+    }
+
+    /** Litematica がディレクトリを Path で返す版（26.1 以降）用 */
+    public static File resolveBrowserDirectory(Path currentDirectory, String browserContext, Path defaultDirectory) {
+        return resolveBrowserDirectory(toFile(currentDirectory), browserContext, toFile(defaultDirectory));
     }
 
     /**
@@ -85,7 +83,7 @@ public final class LitematicaDropCompat {
 
         for (Path path : paths) {
             File source = path.toFile();
-            FileType sourceType = fileType(source);
+            FileType sourceType = LitematicaFiles.fileType(source);
 
             if (!isSupported(sourceType)) {
                 skipped++;
@@ -94,7 +92,7 @@ public final class LitematicaDropCompat {
 
             try {
                 File fileToLoad = importIfNeeded(source, destinationDir);
-                FileType loadType = fileType(fileToLoad);
+                FileType loadType = LitematicaFiles.fileType(fileToLoad);
                 LitematicaSchematic schematic = loadSchematic(fileToLoad, loadType);
 
                 if (schematic == null) {
@@ -170,33 +168,10 @@ public final class LitematicaDropCompat {
         return file;
     }
 
-    // Litematica は 0.2x（1.21 以降）でファイル API が File から Path に変わった
-
-    private static FileType fileType(File file) {
-        //? if >=26.1 {
-        return FileType.fromFile(file.toPath());
-        //?} else {
-        /*return FileType.fromFile(file);
-        *///?}
-    }
-
     private static File schematicsBaseDirectory() {
-        //? if >=26.1 {
-        return DataManager.getSchematicsBaseDirectory().toFile();
-        //?} else {
-        /*return DataManager.getSchematicsBaseDirectory();
-        *///?}
+        // Litematica は 0.2x（1.21 以降）でファイル API が File から Path に変わった。どちらでも toFile で File にする
+        return toFile(DataManager.getSchematicsBaseDirectory());
     }
-
-    //? if >=26.1 {
-    private static Path schematicDir(File file) {
-        return file.getParentFile().toPath();
-    }
-    //?} else {
-    /*private static File schematicDir(File file) {
-        return file.getParentFile();
-    }
-    *///?}
 
     private static boolean isUsableDirectory(File directory) {
         return directory != null && directory.isDirectory();
@@ -241,12 +216,12 @@ public final class LitematicaDropCompat {
 
     private static LitematicaSchematic loadSchematic(File file, FileType fileType) {
         if (fileType == FileType.LITEMATICA_SCHEMATIC) {
-            return LitematicaSchematic.createFromFile(schematicDir(file), file.getName());
+            return LitematicaSchematic.createFromFile(LitematicaFiles.schematicDir(file), file.getName());
         }
 
         if (fileType == FileType.SCHEMATICA_SCHEMATIC) {
             return WorldUtils.convertSchematicaSchematicToLitematicaSchematic(
-                    schematicDir(file),
+                    LitematicaFiles.schematicDir(file),
                     file.getName(),
                     false,
                     message -> sendMessage(Component.translatable(message))
@@ -254,11 +229,11 @@ public final class LitematicaDropCompat {
         }
 
         if (fileType == FileType.SPONGE_SCHEMATIC) {
-            return WorldUtils.convertSpongeSchematicToLitematicaSchematic(schematicDir(file), file.getName());
+            return WorldUtils.convertSpongeSchematicToLitematicaSchematic(LitematicaFiles.schematicDir(file), file.getName());
         }
 
         if (fileType == FileType.VANILLA_STRUCTURE) {
-            return WorldUtils.convertStructureToLitematicaSchematic(schematicDir(file), file.getName());
+            return WorldUtils.convertStructureToLitematicaSchematic(LitematicaFiles.schematicDir(file), file.getName());
         }
 
         return null;
@@ -307,11 +282,7 @@ public final class LitematicaDropCompat {
         if (client.player != null) {
             client.player.sendSystemMessage(message);
         } else if (client.gui != null) {
-            //? if >=26.1 {
-            McClient.chat().addClientSystemMessage(message);
-            //?} else {
-            /*McClient.chat().addMessage(message);
-            *///?}
+            McClient.systemMessage(message);
         }
     }
 }

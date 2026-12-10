@@ -3,9 +3,6 @@ package com.astral.asttweaks.feature.scoreboard;
 import com.astral.asttweaks.ASTTweaks;
 import com.astral.asttweaks.feature.Feature;
 import net.minecraft.client.Minecraft;
-//? if >=1.20.2 {
-import net.minecraft.world.scores.DisplaySlot;
-//?}
 import com.astral.asttweaks.util.gui.Gfx;
 import net.minecraft.world.scores.Objective;
 
@@ -103,11 +100,7 @@ public class ScoreboardFeature implements Feature {
     private Objective getSidebarObjective() {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null) return null;
-        //? if >=1.20.2 {
-        return client.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
-        //?} else {
-        /*return client.level.getScoreboard().getDisplayObjective(1); // 1 = sidebar
-        *///?}
+        return ScoreboardAccess.sidebarObjective(client.level.getScoreboard());
     }
 
     public ScoreboardConfig getConfig() {

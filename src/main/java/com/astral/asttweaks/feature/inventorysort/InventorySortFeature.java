@@ -4,26 +4,12 @@ import com.astral.asttweaks.ASTTweaks;
 import com.astral.asttweaks.feature.Feature;
 import com.astral.asttweaks.util.Foods;
 import com.astral.asttweaks.util.McClient;
+import com.astral.asttweaks.util.Stacks;
 import java.util.ArrayList;
 import java.util.Collections;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-//? if >=26.1 {
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.component.ItemContainerContents;
-//?} else {
-/*import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.TieredItem;
-*///?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -311,17 +297,9 @@ public class InventorySortFeature implements Feature {
     }
 
     private int getCategory(ItemStack stack) {
-        //? if >=26.1 {
-        if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)) return 0;
-        if (stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS) || stack.is(ItemTags.HOES)) return 1;
-        if (stack.is(ItemTags.HEAD_ARMOR) || stack.is(ItemTags.CHEST_ARMOR)
-                || stack.is(ItemTags.LEG_ARMOR) || stack.is(ItemTags.FOOT_ARMOR)) return 2;
-        //?} else {
-        /*Item item = stack.getItem();
-        if (item instanceof SwordItem || item instanceof AxeItem) return 0;
-        if (item instanceof TieredItem) return 1;
-        if (item instanceof ArmorItem) return 2;
-        *///?}
+        if (Stacks.isWeapon(stack)) return 0;
+        if (Stacks.isTool(stack)) return 1;
+        if (Stacks.isArmor(stack)) return 2;
         if (Foods.of(stack) != null) return 3;
         if (stack.getItem() instanceof BlockItem) return 4;
         return 5;
@@ -457,42 +435,11 @@ public class InventorySortFeature implements Feature {
      */
     private String getItemIdentityKey(ItemStack stack) {
         String key = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        String components = componentsKey(stack);
+        String components = Stacks.dataKey(stack);
         if (!components.isEmpty()) {
             key += "|" + components;
         }
         return key;
-    }
-
-    private static String componentsKey(ItemStack stack) {
-        //? if >=26.1 {
-        DataComponentPatch patch = stack.getComponentsPatch();
-        return patch.isEmpty() ? "" : patch.toString();
-        //?} else {
-        /*return stack.hasTag() ? stack.getTag().toString() : "";
-        *///?}
-    }
-
-    /** シュルカーボックスの中身（空でないスタックのコピー） */
-    private static List<ItemStack> shulkerContents(ItemStack stack) {
-        //? if >=26.1 {
-        return stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-                .nonEmptyItemCopyStream().toList();
-        //?} else {
-        /*CompoundTag blockEntityTag = stack.getTagElement("BlockEntityTag");
-        if (blockEntityTag == null || !blockEntityTag.contains("Items", Tag.TAG_LIST)) {
-            return Collections.emptyList();
-        }
-        List<ItemStack> result = new ArrayList<>();
-        ListTag items = blockEntityTag.getList("Items", Tag.TAG_COMPOUND);
-        for (int i = 0; i < items.size(); i++) {
-            ItemStack contentStack = ItemStack.of(items.getCompound(i));
-            if (!contentStack.isEmpty()) {
-                result.add(contentStack);
-            }
-        }
-        return result;
-        *///?}
     }
 
     private boolean shouldUseQueuedShulkerSort(AbstractContainerMenu handler, int containerSlots) {
@@ -549,7 +496,7 @@ public class InventorySortFeature implements Feature {
             return ItemStack.EMPTY;
         }
 
-        List<ItemStack> contents = shulkerContents(stack);
+        List<ItemStack> contents = Stacks.containerContents(stack);
         ItemStack bestStack = ItemStack.EMPTY;
         String bestId = "";
         int bestCount = -1;
@@ -568,7 +515,7 @@ public class InventorySortFeature implements Feature {
     }
 
     private List<ContainedItemSummary> getShulkerContentSummaries(ItemStack stack) {
-        List<ItemStack> contents = shulkerContents(stack);
+        List<ItemStack> contents = Stacks.containerContents(stack);
         if (contents.isEmpty()) {
             return Collections.emptyList();
         }
@@ -577,7 +524,7 @@ public class InventorySortFeature implements Feature {
 
         for (ItemStack contentStack : contents) {
             String id = BuiltInRegistries.ITEM.getKey(contentStack.getItem()).toString();
-            String nbt = componentsKey(contentStack);
+            String nbt = Stacks.dataKey(contentStack);
 
             String key = id + "|" + nbt;
             String summaryId = id;

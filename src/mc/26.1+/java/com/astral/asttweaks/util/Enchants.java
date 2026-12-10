@@ -4,6 +4,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.enchantment.Enchantable;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
 
@@ -27,5 +29,11 @@ public final class Enchants {
             if (!holder.is(EnchantmentTags.CURSE)) return true;
         }
         return false;
+    }
+
+    /** エンチャント適性（エンチャントテーブルでの付きやすさ） */
+    public static int enchantability(ItemStack stack) {
+        Enchantable enchantable = stack.get(DataComponents.ENCHANTABLE);
+        return enchantable != null ? enchantable.value() : 0;
     }
 }

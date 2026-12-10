@@ -1,6 +1,7 @@
 package com.astral.asttweaks.feature.updatechecker;
 
 import com.astral.asttweaks.ASTTweaks;
+import com.astral.asttweaks.util.Links;
 import com.astral.asttweaks.util.McClient;
 import com.astral.asttweaks.util.gui.CompatScreen;
 import com.astral.asttweaks.util.gui.Gfx;
@@ -8,15 +9,9 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-//? if >=26.1 {
-import net.minecraft.util.Util;
-//?} else {
-/*import net.minecraft.Util;
-*///?}
 
 /**
  * Xaero-style popup screen shown over the title screen when a new mod
@@ -154,24 +149,7 @@ public class UpdateAvailableScreen extends CompatScreen {
         if (this.minecraft == null) {
             return;
         }
-        final String finalUrl = url;
-        //? if >=26.3 {
-        /*// 26.3 で URL を開く処理が Blaze3D に移り、ConfirmLinkScreen も URI を受け取るようになった
-        java.net.URI uri = java.net.URI.create(finalUrl);
-        McClient.setScreen(new ConfirmLinkScreen(confirmed -> {
-            if (confirmed) {
-                com.mojang.blaze3d.Blaze3D.openUri(uri);
-            }
-            McClient.setScreen(this);
-        }, uri, true));
-        *///?} else {
-        McClient.setScreen(new ConfirmLinkScreen(confirmed -> {
-            if (confirmed) {
-                Util.getPlatform().openUri(finalUrl);
-            }
-            McClient.setScreen(this);
-        }, finalUrl, true));
-        //?}
+        Links.confirmAndOpen(url, this);
     }
 
     private void skipThisVersion() {

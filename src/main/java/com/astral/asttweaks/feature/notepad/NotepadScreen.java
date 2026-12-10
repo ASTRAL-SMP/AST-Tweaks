@@ -176,11 +176,7 @@ public class NotepadScreen extends CompatScreen {
 
         EditBox field = textFields.get(lineIndex);
         if (toStart) {
-            //? if >=1.20.3 {
-            field.moveCursorToStart(false);
-            //?} else {
-            /*field.moveCursorToStart();
-            *///?}
+            McClient.moveCursorToStart(field);
         }
         setFocused(field);
     }

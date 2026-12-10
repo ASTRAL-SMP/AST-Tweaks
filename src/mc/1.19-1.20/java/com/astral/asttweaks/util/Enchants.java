@@ -22,4 +22,9 @@ public final class Enchants {
         }
         return false;
     }
+
+    /** エンチャント適性（エンチャントテーブルでの付きやすさ） */
+    public static int enchantability(ItemStack stack) {
+        return stack.getItem().getEnchantmentValue();
+    }
 }

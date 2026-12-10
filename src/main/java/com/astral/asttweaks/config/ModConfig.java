@@ -9,10 +9,6 @@ import com.astral.asttweaks.feature.inventorysort.SortMode;
 import com.astral.asttweaks.feature.inventorysort.SortTarget;
 import com.astral.asttweaks.feature.updatechecker.CheckFrequency;
 import com.astral.asttweaks.util.KeyCombo;
-//? if <26.1 {
-/*import com.astral.asttweaks.feature.voidtrade.VoidTradePreset;
-import com.astral.asttweaks.feature.voidtrade.VoidTradeStep;
-*///?}
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -29,7 +25,7 @@ import java.util.Set;
 /**
  * Main configuration manager for AST-Tweaks.
  */
-public class ModConfig {
+public class ModConfig extends VersionSpecificConfig {
     private static ModConfig instance;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path CONFIG_PATH = FabricLoader.getInstance()
@@ -203,19 +199,6 @@ public class ModConfig {
     public KeyCombo inventorySortExecuteKey = new KeyCombo(InputConstants.KEY_R, -1);
     public KeyCombo inventorySortContainerExecuteKey = new KeyCombo(-1, -1);
     public KeyCombo openGeneralScreenKey = new KeyCombo(InputConstants.KEY_L, InputConstants.KEY_K);
-    //? if <26.1 {
-    /*// Nvidium Chunk Fix (Nvidium が VRAM 上限で破棄したリージョンが描画されないまま残る問題の修正、1.19.4 のみ)
-    public boolean nvidiumChunkFixEnabled = false;
-
-    // Void Trade (座標指定のワークフローをループ実行してボイドトレードを自動化)
-    public boolean voidTradeEnabled = false;
-    public int voidTradeLoopCount = 0;                      // 0 = 停止するまで無限ループ
-    public int voidTradeStepTimeoutSeconds = 120;           // 移動・取引画面待ち等のタイムアウト
-    public int voidTradeExtraWaitTicks = 0;                 // 待機ステップに一律で足す tick 数（ラグ対策）
-    public List<VoidTradeStep> voidTradeSteps = new ArrayList<>();
-    public List<VoidTradePreset> voidTradePresets = new ArrayList<>();
-    public KeyCombo voidTradeToggleKey = new KeyCombo(-1, -1);
-    *///?}
     public KeyCombo autoDropToggleKey = new KeyCombo(-1, -1);
     public KeyCombo autoDropExecuteKey = new KeyCombo(-1, -1);
     public KeyCombo autoRestockToggleKey = new KeyCombo(-1, -1);
@@ -505,30 +488,7 @@ public class ModConfig {
                     if (loaded.openGeneralScreenKey != null) {
                         this.openGeneralScreenKey.copyFrom(loaded.openGeneralScreenKey);
                     }
-                    //? if <26.1 {
-                    /*this.nvidiumChunkFixEnabled = loaded.nvidiumChunkFixEnabled;
-                    this.voidTradeEnabled = loaded.voidTradeEnabled;
-                    this.voidTradeLoopCount = Math.max(0, loaded.voidTradeLoopCount);
-                    this.voidTradeExtraWaitTicks = Math.max(0, loaded.voidTradeExtraWaitTicks);
-                    if (loaded.voidTradeStepTimeoutSeconds > 0) {
-                        this.voidTradeStepTimeoutSeconds = loaded.voidTradeStepTimeoutSeconds;
-                    }
-                    if (loaded.voidTradeSteps != null) {
-                        this.voidTradeSteps = sanitizeSteps(loaded.voidTradeSteps);
-                    }
-                    if (loaded.voidTradePresets != null) {
-                        this.voidTradePresets = new ArrayList<>();
-                        for (VoidTradePreset preset : loaded.voidTradePresets) {
-                            if (preset != null && preset.name != null && preset.steps != null) {
-                                preset.steps = sanitizeSteps(preset.steps);
-                                this.voidTradePresets.add(preset);
-                            }
-                        }
-                    }
-                    if (loaded.voidTradeToggleKey != null) {
-                        this.voidTradeToggleKey.copyFrom(loaded.voidTradeToggleKey);
-                    }
-                    *///?}
+                    loadVersionSpecific(loaded);
                     if (loaded.autoDropToggleKey != null) {
                         this.autoDropToggleKey.copyFrom(loaded.autoDropToggleKey);
                     }
@@ -556,21 +516,6 @@ public class ModConfig {
             save();
         }
     }
-
-    //? if <26.1 {
-    /*/^*
-     * 未知の種別（新しい版で保存された設定など）は Gson が null にするので捨て、欠けた値を補う。
-     ^/
-    private static List<VoidTradeStep> sanitizeSteps(List<VoidTradeStep> steps) {
-        List<VoidTradeStep> result = new ArrayList<>();
-        for (VoidTradeStep step : steps) {
-            if (step != null && step.sanitize()) {
-                result.add(step);
-            }
-        }
-        return result;
-    }
-    *///?}
 
     /**
      * Save configuration to file.

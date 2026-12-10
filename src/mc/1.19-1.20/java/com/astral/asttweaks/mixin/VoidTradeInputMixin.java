@@ -1,6 +1,5 @@
 package com.astral.asttweaks.mixin;
 
-import com.astral.asttweaks.feature.FeatureManager;
 import com.astral.asttweaks.feature.voidtrade.VoidTradeFeature;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
@@ -27,7 +26,7 @@ public class VoidTradeInputMixin {
         )
     )
     private void asttweaks$applyVoidTradeMovement(CallbackInfo ci) {
-        VoidTradeFeature feature = FeatureManager.getInstance().getVoidTradeFeature();
+        VoidTradeFeature feature = VoidTradeFeature.get();
         if (feature != null) {
             feature.applyMovementInput((LocalPlayer) (Object) this, this.input);
         }

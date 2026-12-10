@@ -3,7 +3,6 @@ package com.astral.asttweaks.feature.voidtrade.gui;
 import com.astral.asttweaks.ASTTweaks;
 import com.astral.asttweaks.compat.ItemScrollerCompat;
 import com.astral.asttweaks.feature.automove.MoveDirection;
-import com.astral.asttweaks.feature.FeatureManager;
 import com.astral.asttweaks.feature.voidtrade.VoidTradeFeature;
 import com.astral.asttweaks.feature.voidtrade.VoidTradePreset;
 import com.astral.asttweaks.feature.voidtrade.VoidTradeShare;
@@ -100,7 +99,7 @@ public class VoidTradeWorkflowScreen extends CompatScreen {
     public VoidTradeWorkflowScreen(Screen parent) {
         super(Component.translatable(KEY + "title"));
         this.parent = parent;
-        this.feature = FeatureManager.getInstance().getVoidTradeFeature();
+        this.feature = VoidTradeFeature.get();
         this.steps = this.feature.getConfig().getSteps();
         this.selectedIndex = this.steps.isEmpty() ? -1 : 0;
     }

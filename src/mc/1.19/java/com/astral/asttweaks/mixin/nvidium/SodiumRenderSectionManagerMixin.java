@@ -1,6 +1,5 @@
 package com.astral.asttweaks.mixin.nvidium;
 
-import com.astral.asttweaks.feature.FeatureManager;
 import com.astral.asttweaks.feature.nvidiumchunkfix.EvictedSections;
 import com.astral.asttweaks.feature.nvidiumchunkfix.NvidiumChunkFixFeature;
 import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
@@ -58,7 +57,7 @@ public abstract class SodiumRenderSectionManagerMixin {
         if (EvictedSections.isEmpty()) {
             return;
         }
-        NvidiumChunkFixFeature feature = FeatureManager.getInstance().getNvidiumChunkFixFeature();
+        NvidiumChunkFixFeature feature = NvidiumChunkFixFeature.get();
         if (feature == null || !feature.isEnabled()) {
             EvictedSections.reset();
             return;

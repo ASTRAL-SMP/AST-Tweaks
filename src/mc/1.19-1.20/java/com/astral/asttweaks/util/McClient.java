@@ -2,6 +2,7 @@ package com.astral.asttweaks.util;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -9,7 +10,6 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * Minecraft クライアント API のバージョン差分を吸収する。
- * 26.2 で画面管理が Minecraft から Gui に、HUD の表示状態とチャットが Hud に移った。
  */
 public final class McClient {
     private McClient() {}
@@ -26,8 +26,18 @@ public final class McClient {
         return Minecraft.getInstance().options.hideGui;
     }
 
+    /** F3 のデバッグ表示が出ているか */
+    public static boolean isDebugOverlayVisible() {
+        return Minecraft.getInstance().options.renderDebug;
+    }
+
     public static ChatComponent chat() {
         return Minecraft.getInstance().gui.getChat();
+    }
+
+    /** チャット欄にクライアント側だけのメッセージを出す */
+    public static void systemMessage(Component message) {
+        chat().addMessage(message);
     }
 
     /** 全チャンクの再構築を要求する */
@@ -46,5 +56,9 @@ public final class McClient {
 
     public static void setSelectedSlot(Inventory inventory, int slot) {
         inventory.selected = slot;
+    }
+
+    public static void moveCursorToStart(EditBox field) {
+        field.moveCursorToStart();
     }
 }

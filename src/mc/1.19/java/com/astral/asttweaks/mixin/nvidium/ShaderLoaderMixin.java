@@ -1,6 +1,5 @@
 package com.astral.asttweaks.mixin.nvidium;
 
-import com.astral.asttweaks.feature.FeatureManager;
 import com.astral.asttweaks.feature.nvidiumchunkfix.NvidiumChunkFixFeature;
 import com.astral.asttweaks.feature.nvidiumchunkfix.RegionCountFix;
 import me.cortex.nvidium.sodiumCompat.ShaderLoader;
@@ -22,7 +21,7 @@ public abstract class ShaderLoaderMixin {
         if (!"nvidium".equals(path.getNamespace()) || !RegionCountFix.SECTION_RASTER_TASK.equals(path.getPath())) {
             return;
         }
-        NvidiumChunkFixFeature feature = FeatureManager.getInstance().getNvidiumChunkFixFeature();
+        NvidiumChunkFixFeature feature = NvidiumChunkFixFeature.get();
         boolean enabled = feature != null && feature.isEnabled();
         cir.setReturnValue(RegionCountFix.patchSectionRasterTask(cir.getReturnValue(), enabled));
     }

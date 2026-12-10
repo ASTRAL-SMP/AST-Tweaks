@@ -1,8 +1,9 @@
 package com.astral.asttweaks.feature.nvidiumchunkfix;
 
 import com.astral.asttweaks.ASTTweaks;
-import com.astral.asttweaks.compat.NvidiumCompat;
+import com.astral.asttweaks.compat.NvidiumRegionPatch;
 import com.astral.asttweaks.feature.Feature;
+import com.astral.asttweaks.feature.FeatureManager;
 
 /**
  * Nvidium（特に Bobby 併用時）で地形がリージョン単位（8x4x8 セクション = 128x64x128 ブロック）で
@@ -30,6 +31,11 @@ import com.astral.asttweaks.feature.Feature;
  * 再ロード（F3+A 等）から反映される。対象外バージョンの Nvidium・未導入時は mixin 自体が適用されず no-op。
  */
 public class NvidiumChunkFixFeature implements Feature {
+    /** 登録済みの Nvidium Chunk Fix 機能 */
+    public static NvidiumChunkFixFeature get() {
+        return (NvidiumChunkFixFeature) FeatureManager.getInstance().getFeature("nvidiumchunkfix");
+    }
+
     private final NvidiumChunkFixConfig config = new NvidiumChunkFixConfig();
 
     @Override
@@ -44,7 +50,7 @@ public class NvidiumChunkFixFeature implements Feature {
 
     @Override
     public void init() {
-        if (NvidiumCompat.isRegionPatchSupported()) {
+        if (NvidiumRegionPatch.isSupported()) {
             ASTTweaks.LOGGER.info("Nvidium Chunk Fix feature initialized");
         } else {
             ASTTweaks.LOGGER.info("Nvidium 0.1.12-0.1.x not found - Nvidium Chunk Fix will be a no-op");
