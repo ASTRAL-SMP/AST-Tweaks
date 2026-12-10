@@ -34,23 +34,26 @@ IDE で開く場合は、IntelliJ IDEA を推奨します。Gradle プロジェ�
 
 ### バージョンごとに違うコードを書く
 
-API が違う箇所は `//? if` コメントで分岐します。条件に合わないほうは Stonecutter が自動でコメントアウトします。
+全バージョン共通のコードは `src/main/java/` に書きます。バージョンで中身が違うクラスは、同じパッケージ・同じクラス名のファイルを、対応するバージョンの範囲ごとに `src/mc/<範囲>/java/` へ置きます。
 
-```java
-//? if >=26.1 {
-newApiCall();
-//?} else {
-/*oldApiCall();
-*///?}
+```
+src/main/java/          全バージョン共通
+src/mc/1.19-1.20/java/  1.19.x〜1.20.x
+src/mc/26.1/java/       26.1.x だけ
+src/mc/26.2+/java/      26.2 以降すべて
 ```
 
-- 名前が変わっただけのクラスやメソッドは、`stonecutter.gradle.kts` の `replacements` に置換ルールを足すほうが簡単です
+- 範囲はディレクトリ名（`X` / `X-Y` / `X+`）で決まります。あるクラスが、どのバージョンでもちょうど 1 つのディレクトリから入るように置いてください（足りない・重なっているとコンパイルエラーになります）
+- `src/mc/` 以下は書いた通りにコンパイルされるので、その範囲の Minecraft の名前をそのまま書きます
+- 同じ内容を複数の範囲に重複させないでください。大きなクラスは共通のまま残し、違う部分だけを小さなクラスにして `src/mc/` に出します（例: `VillagerLinkFeature` と `VillagerLinkBackend`）
+- 名前が変わっただけのクラスやメソッドは、`stonecutter.gradle.kts` の `replacements` の置換ルールで吸収しています（`src/main/java` にだけ効きます）
 - 共通化できる差分は `util/`（`McClient`、`KeyInput`、`gui/Gfx`、`gui/CompatScreen` など）のヘルパーにまとめています
-- 特定のバージョンだけの機能（Void Trade は 1.20.1 以前、Nvidium Chunk Fix は 1.19.4 のみなど）は、`FeatureManager` や `ConfigScreen` の登録部分も分岐させます
+- 特定のバージョンだけの機能（Void Trade は 1.20.1 以前、Nvidium Chunk Fix は 1.19.4 のみなど）の登録は `feature/VersionFeatures`、設定項目は `config/VersionSpecificConfig` に書きます
+- Stonecutter の `//? if` コメントによる分岐は使いません
 
 ### アクティブなバージョン
 
-`src/` に展開されているのは「アクティブなバージョン」のコードです。IDE の Gradle タスク `Set active project to <version>` で切り替えられます。
+`src/main/java/` は「アクティブなバージョン」の名前（上の置換ルールを適用した状態）で展開されています。IDE の Gradle タスク `Set active project to <version>` で切り替えられます。
 **コミットする前に `Reset active project` で `vcsVersion`（`settings.gradle.kts`）に戻してください。** 戻さずにコミットすると、別のバージョン用に書き換わったコードが入ってしまいます。
 
 ## コーディング規約

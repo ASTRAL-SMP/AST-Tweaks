@@ -28,7 +28,7 @@ Gradle は JDK 25 で実行する（26.x のコンパイルに必要。この環
 # 全 Mixin を強制適用して検証する（起動ログに "Mixin audit finished" が出る）
 ./gradlew :26.3:runClient -PmixinAudit
 
-# IDE で見るバージョンを切り替える（src/ の //? コメントが書き換わる）
+# IDE で見るバージョンを切り替える（src/main/java の、名前だけ違うシンボルが書き換わる）
 ./gradlew "Set active project to 1.20.1"
 ./gradlew "Reset active project"   # コミット前に vcsVersion（26.1.2）へ戻す
 ```
@@ -65,6 +65,8 @@ Gradle は JDK 25 で実行する（26.x のコンパイルに必要。この環
 全機能はデフォルトで無効（Scoreboardを除く）。設定画面またはキーバインドから個別に有効化できます。
 
 ## プロジェクト構造
+
+全バージョン共通のコードは `src/main/java/`、バージョンで中身が違うクラスは同じパッケージ構成のまま `src/mc/<範囲>/java/` にある（「マルチバージョン（Stonecutter）」参照）。下のツリーはパッケージの構成で、`McClient`・`Gfx`・多くの Mixin などは `src/mc/` 側にある。
 
 ```
 src/main/java/com/astral/asttweaks/
@@ -179,7 +181,8 @@ public class MyFeature implements Feature {
 ### 4. Mixinの追加（必要な場合）
 
 1. `mixin/`配下にMixinクラスを作成
-2. `asttweaks.mixins.json`の`client`配列に登録（Sodium依存なら`asttweaks.sodium.mixins.json`へ）。特定バージョンにしか無いクラスなら、ファイル全体を `//? if` でゲートし、`build.gradle.kts` の `mixinProps` 側のリストに入れる
+2. `asttweaks.mixins.json`の`client`配列に登録（Sodium依存なら`asttweaks.sodium.mixins.json`へ）。特定バージョンにしか無いクラスなら、`src/mc/<範囲>/java/` に置き、`build.gradle.kts` の `mixinProps` 側のリストに入れる
+3. 注入先やシグネチャがバージョンで違う Mixin は、処理の本体を共通のクラスに置き、`src/mc/<範囲>/java/` には注入の宣言だけの薄い Mixin を範囲ごとに置く（例: `HandledScreenMixin` と `InventorySortButtons`）
 
 ## Mixin
 
@@ -269,38 +272,40 @@ Task tool使用時:
 - `settings.gradle.kts`: 対象バージョン一覧（`versions(...)`）と `vcsVersion`（コミット時に `src/` が展開されているバージョン、26.1.2）
 - `stonecutter.gradle.kts`: `stonecutter active`（IDE で見るバージョン）、文字列置換ルール、`chiseledBuild` タスク
 - `stonecutter.properties.toml`: `mod.*` と、バージョン別の依存バージョン（`deps.*`）、`mod.mc_compat`（`fabric.mod.json` の `minecraft` depends）
-- `build.gradle.kts`: 全バージョン共通のビルドスクリプト。`sc.current.version` / `sc.current.parsed` でバージョン分岐する
+- `build.gradle.kts`: 全バージョン共通のビルドスクリプト。`sc.current.version` / `sc.current.parsed` でバージョン分岐する。`src/mc/<範囲>/java` のうち、そのバージョンが範囲に入るものをソースに加えるのもここ（`inRange`）
 - `gradle.properties`: Gradle の設定と `loomx.loom_version` だけ
 
 ### ソースの分岐
 
-バージョンで API が違う箇所は `//?` コメントで分岐する。条件が偽の側は Stonecutter が `/* */` でコメントアウトする（コメントの中の `/* */` は `/^* ^/` に書き換えられる）。
+`//?` コメントによる分岐は使わない（Stonecutter の機能としては残っているが、読みにくいのでやめた）。バージョンで中身が違うクラスは、同じパッケージ・同じクラス名のファイルを、対応するバージョンの範囲ごとに 1 つずつ素の Java で置く。
 
-```java
-//? if >=26.2 {
-return Minecraft.getInstance().gui.screen();
-//?} else if >=1.20 {
-/*return Minecraft.getInstance().screen;
-*///?} else {
-/*...*/
-//?}
+```
+src/main/java/          全バージョン共通
+src/mc/1.19/java/       1.19.x だけ
+src/mc/1.19-1.20/java/  1.19.x〜1.20.x
+src/mc/26.1/java/       26.1.x だけ
+src/mc/26.2+/java/      26.2 以降すべて
 ```
 
-- ファイル全体をあるバージョンだけにするには、1 行目に `//? if <26.1 {`、最後に `//?}` を置く（空のコンパイル単位になる）
-- 名前だけが違うシンボルは `stonecutter.gradle.kts` の `replacements` で機械的に置換している: `Identifier`↔`ResourceLocation`、`ContainerInput`↔`ClickType`、`handleContainerInput`↔`handleInventoryMouseClick`、`npc.villager.Villager`↔`npc.Villager`、`level()`↔`getLevel()`、`onGround()`↔`isOnGround()`、`BuiltInRegistries.X.getValue(`↔`.get(`。ソースは 26.1 側の名前で書く
-- 差分が広い API は `util/` のヘルパーに閉じ込めてあり、機能側のコードはバージョンを意識しない:
-  - `McClient`（画面の取得/設定、HUD 非表示、チャット、チャンク再構築、アクションバー、選択スロット）
+- 範囲はディレクトリ名で表す（`X` / `X-Y` / `X+`。`26.1` のように系列で書き、`26.1.2` は `26.1` に含まれる）。新しい範囲が要るときはディレクトリを作るだけでよい
+- あるクラスは、どのバージョンでもちょうど 1 つのディレクトリから入るように置く。足りない・重なっていると、そのバージョンのコンパイルが失敗する
+- `src/mc/` 以下は書いた通りにコンパイルされる。下の文字列置換は効かないので、その範囲の Minecraft の名前をそのまま書く（1.20.1 以前なら `ResourceLocation`）。`1.19-1.20` で `level()` / `onGround()` が要るときは `EntityCompat` を使う
+- 同じ内容を複数の範囲に重複させない。大きなクラスは `src/main/java` に残し、違う部分だけを小さなクラスにして `src/mc/` に出す（例: `VillagerLinkFeature` と `VillagerLinkBackend`、`AutoRestockConfig` と `AutoRestockItemData`、`ScoreboardRenderer` と `ScoreboardAccess`）
+- 一部のバージョンにしか無い機能は、クラスをその範囲のディレクトリに置く。機能の登録と設定画面への追加は `feature/VersionFeatures`、`ModConfig` の設定項目は `config/VersionSpecificConfig`（どちらも範囲別）に書く
+- 名前だけが違うシンボルは、`src/main/java` に限り `stonecutter.gradle.kts` の `replacements` で機械的に置換している: `Identifier`↔`ResourceLocation`、`ContainerInput`↔`ClickType`、`handleContainerInput`↔`handleInventoryMouseClick`、`npc.villager.Villager`↔`npc.Villager`、`level()`↔`getLevel()`、`onGround()`↔`isOnGround()`、`BuiltInRegistries.X.getValue(`↔`.get(`。ソースは 26.1 側の名前で書く
+- 差分が広い API は `util/` のヘルパー（実装は範囲別）に閉じ込めてあり、機能側のコードはバージョンを意識しない:
+  - `McClient`（画面の取得/設定、HUD 非表示、F3 表示、チャット、チャンク再構築、アクションバー、選択スロット。26.2 で置き場所が変わったものは `ClientParts`）
   - `KeyInput`（キー/マウスの押下判定と表示名。26.3 は GLFW でなく SDL のキーコード）
-  - `Enchants` / `Foods` / `Ids`（エンチャント判定、食料情報、Identifier 生成）
-  - `util/gui/`: `Gfx`（PoseStack / GuiGraphics / GuiGraphicsExtractor の描画 API を統一）、`CompatScreen`・`CompatSelectionList`・`CompatListEntry`（描画・入力メソッドのシグネチャ差を吸収する基底クラス）、`GuiEvents`（子ウィジェットへのイベント転送）
-- 新しい画面は `Screen` でなく `CompatScreen`（リストは `CompatSelectionList` / `CompatListEntry`）を継承し、`draw(Gfx, ...)` と `onMouseClicked(...)` 等のフックを実装する
+  - `Enchants` / `Foods` / `Ids` / `Stacks`（エンチャント判定、食料情報、Identifier 生成、アイテムの分類と付加データ）、`Links`（URL を開く）
+  - `util/gui/`: `Gfx`（PoseStack / GuiGraphics / GuiGraphicsExtractor の描画 API を統一）、`CompatScreen`・`CompatSelectionList`・`CompatListEntry`・`CompatConfigEntry`（描画・入力メソッドのシグネチャ差を吸収する基底クラス）、`GuiEvents`（子ウィジェットへのイベント転送）
+- 新しい画面は `Screen` でなく `CompatScreen`（リストは `CompatSelectionList` / `CompatListEntry`、Cloth Config の行は `CompatConfigEntry`）を継承し、`draw(Gfx, ...)` と `onMouseClicked(...)` 等のフックを実装する
 - Stonecutter はリソースを処理しない。`fabric.mod.json` と `*.mixins.json` は `processResources` の `${...}` 展開でバージョン差を埋める
 - バージョン限定の機能: Void Trade は 1.20.1 以前（26.1 で取引距離制限が入ったため）、Nvidium Chunk Fix と Sodium 互換 Mixin は 1.19.4 のみ
 
 ### バージョンの追加・変更
 
 1. `settings.gradle.kts` の `versions(...)` と `stonecutter.properties.toml` にバージョンを足す（依存は Modrinth / Fabric meta で確認）
-2. `./gradlew :<version>:compileJava` でエラーを出し、`//?` 分岐かヘルパーで吸収する。Minecraft の API は `~/.gradle/caches/fabric-loom/<version>/minecraft-client.jar`（26.x は難読化なし）を `javap` で確認できる
+2. `./gradlew :<version>:compileJava` でエラーを出し、壊れたクラスだけ新しい範囲のディレクトリに実装を足す（元のファイルは `26.1+` → `26.1-26.3` のように範囲を閉じて移す）。Minecraft の API は `~/.gradle/caches/fabric-loom/<version>/minecraft-client.jar`（26.x は難読化なし）を `javap` で確認できる
 3. `./gradlew chiseledBuild` と `./gradlew :<version>:runClient -PmixinAudit` で確認する
 
 ### リリース
