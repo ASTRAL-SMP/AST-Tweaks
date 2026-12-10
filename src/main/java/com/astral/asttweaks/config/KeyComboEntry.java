@@ -2,18 +2,9 @@ package com.astral.asttweaks.config;
 
 import com.astral.asttweaks.util.KeyCombo;
 import com.mojang.blaze3d.platform.InputConstants;
-import me.shedaniel.clothconfig2.gui.entries.TooltipListEntry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-//? if >=26.1 {
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-//?} else if >=1.20 {
-/*import net.minecraft.client.gui.GuiGraphics;
-*///?} else {
-/*import com.mojang.blaze3d.vertex.PoseStack;
-*///?}
+import com.astral.asttweaks.util.gui.CompatConfigEntry;
 import com.astral.asttweaks.util.gui.Gfx;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -36,7 +27,7 @@ import java.util.function.Consumer;
  *   Enter を押す → 単キー確定
  *   ESC → 未割り当て (None) に設定 (MC vanilla の controls 画面互換)
  */
-public class KeyComboEntry extends TooltipListEntry<KeyCombo> {
+public class KeyComboEntry extends CompatConfigEntry<KeyCombo> {
     private final KeyCombo value;
     private final KeyCombo defaultValue;
     private final KeyCombo originalValue; // 画面オープン時の値（isEdited比較用）
@@ -57,7 +48,7 @@ public class KeyComboEntry extends TooltipListEntry<KeyCombo> {
     }
 
     public KeyComboEntry(Component fieldName, KeyCombo currentValue, KeyCombo defaultValue, Consumer<KeyCombo> saveConsumer) {
-        super(fieldName, null);
+        super(fieldName);
         this.value = currentValue.copy();
         this.defaultValue = defaultValue.copy();
         this.originalValue = currentValue.copy();
@@ -113,19 +104,8 @@ public class KeyComboEntry extends TooltipListEntry<KeyCombo> {
         }
     }
 
-    //? if >=26.1 {
     @Override
-    public boolean keyPressed(KeyEvent event) {
-        return onKeyPressed(event.key());
-    }
-    //?} else {
-    /*@Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return onKeyPressed(keyCode);
-    }
-    *///?}
-
-    private boolean onKeyPressed(int keyCode) {
+    protected boolean onKeyPressed(int keyCode, int scancode, int modifiers) {
         if (!listening) return false;
 
         if (keyCode == InputConstants.KEY_ESCAPE) {
@@ -164,19 +144,8 @@ public class KeyComboEntry extends TooltipListEntry<KeyCombo> {
         }
     }
 
-    //? if >=26.1 {
     @Override
-    public boolean keyReleased(KeyEvent event) {
-        return onKeyReleased(event.key());
-    }
-    //?} else {
-    /*@Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        return onKeyReleased(keyCode);
-    }
-    *///?}
-
-    private boolean onKeyReleased(int keyCode) {
+    protected boolean onKeyReleased(int keyCode, int scancode, int modifiers) {
         if (!listening) return false;
 
         // 1キー目の離しを検知 — waitingRelease を解除するだけ
@@ -188,21 +157,13 @@ public class KeyComboEntry extends TooltipListEntry<KeyCombo> {
         return false;
     }
 
-    //? if >=26.1 {
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (listening) return onMouseClicked(event.button());
-        return super.mouseClicked(event, doubleClick);
+    protected boolean onMouseClicked(double mouseX, double mouseY, int button) {
+        if (listening) return captureMouseButton(button);
+        return superMouseClicked(mouseX, mouseY, button);
     }
-    //?} else {
-    /*@Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (listening) return onMouseClicked(button);
-        return super.mouseClicked(mouseX, mouseY, button);
-    }
-    *///?}
 
-    private boolean onMouseClicked(int button) {
+    private boolean captureMouseButton(int button) {
         if (firstKey == -1) {
             // 1キー目をマウスボタンとして記録
             firstKey = button;
@@ -220,21 +181,13 @@ public class KeyComboEntry extends TooltipListEntry<KeyCombo> {
         return true;
     }
 
-    //? if >=26.1 {
     @Override
-    public boolean mouseReleased(MouseButtonEvent event) {
-        if (listening) return onMouseReleased(event.button());
-        return super.mouseReleased(event);
+    protected boolean onMouseReleased(double mouseX, double mouseY, int button) {
+        if (listening) return releaseMouseButton(button);
+        return superMouseReleased(mouseX, mouseY, button);
     }
-    //?} else {
-    /*@Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (listening) return onMouseReleased(button);
-        return super.mouseReleased(mouseX, mouseY, button);
-    }
-    *///?}
 
-    private boolean onMouseReleased(int button) {
+    private boolean releaseMouseButton(int button) {
         // 1キー目がマウスだった場合の離し検知
         if (waitingRelease && firstKey != -1 && KeyCombo.TYPE_MOUSE.equals(firstKeyType) && button == firstKey) {
             waitingRelease = false;
@@ -254,21 +207,9 @@ public class KeyComboEntry extends TooltipListEntry<KeyCombo> {
         updateButtonText();
     }
 
-    //? if >=26.1 {
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isSelected, float delta) {
-        super.extractRenderState(graphics, index, y, x, entryWidth, entryHeight, mouseX, mouseY, isSelected, delta);
-    //?} else if >=1.20 {
-    /*@Override
-    public void render(GuiGraphics graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isSelected, float delta) {
-        super.render(graphics, index, y, x, entryWidth, entryHeight, mouseX, mouseY, isSelected, delta);
-    *///?} else {
-    /*@Override
-    public void render(PoseStack graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isSelected, float delta) {
-        super.render(graphics, index, y, x, entryWidth, entryHeight, mouseX, mouseY, isSelected, delta);
-    *///?}
-        Gfx gfx = new Gfx(graphics);
-
+    protected void drawEntry(Gfx gfx, int index, int y, int x, int entryWidth, int entryHeight,
+                             int mouseX, int mouseY, boolean isSelected, float delta) {
         Minecraft client = Minecraft.getInstance();
         int right = x + entryWidth;
 

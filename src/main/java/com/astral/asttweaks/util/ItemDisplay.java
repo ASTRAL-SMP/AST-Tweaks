@@ -20,11 +20,7 @@ public final class ItemDisplay {
     }
 
     public static boolean componentsBound(Item item) {
-        //? if >=26.1 {
-        return item.builtInRegistryHolder().areComponentsBound();
-        //?} else {
-        /*return true;
-        *///?}
+        return VanillaItemData.componentsBound(item);
     }
 
     public static ItemStack stackOrEmpty(Item item) {

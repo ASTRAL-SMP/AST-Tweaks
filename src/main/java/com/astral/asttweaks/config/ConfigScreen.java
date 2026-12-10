@@ -1,6 +1,7 @@
 package com.astral.asttweaks.config;
 
 import com.astral.asttweaks.ASTTweaks;
+import com.astral.asttweaks.feature.VersionFeatures;
 import com.astral.asttweaks.feature.autodrop.AutoDropMode;
 import com.astral.asttweaks.feature.autodrop.gui.AutoDropItemListScreen;
 import com.astral.asttweaks.feature.autodrop.gui.AutoDropProtectedSlotScreen;
@@ -22,9 +23,6 @@ import com.astral.asttweaks.feature.inventorysort.gui.ExcludedSlotScreen;
 import com.astral.asttweaks.feature.massgrindstone.gui.GrindstoneItemListScreen;
 import com.astral.asttweaks.feature.pickprotect.gui.PickProtectSlotScreen;
 import com.astral.asttweaks.feature.updatechecker.CheckFrequency;
-//? if <26.1 {
-/*import com.astral.asttweaks.feature.voidtrade.gui.VoidTradeWorkflowScreen;
-*///?}
 import com.astral.asttweaks.util.KeyCombo;
 import com.astral.asttweaks.util.McClient;
 import com.astral.asttweaks.util.VanillaItemData;
@@ -1245,81 +1243,8 @@ public class ConfigScreen implements ModMenuApi {
 
         renderFix.addEntry(worldBorderFixSub.build());
 
-        //? if <1.20 {
-        /*// --- Nvidium Chunk Fix サブカテゴリ（Nvidium が破棄した地形の再ビルド、1.19.4 のみ） ---
-        SubCategoryBuilder nvidiumChunkFixSub = entryBuilder.startSubCategory(
-                Component.translatable("config." + ASTTweaks.MOD_ID + ".category.nvidiumchunkfix"))
-                .setExpanded(true);
-
-        nvidiumChunkFixSub.add(entryBuilder
-                .startBooleanToggle(
-                        Component.translatable("config." + ASTTweaks.MOD_ID + ".nvidiumchunkfix.enabled"),
-                        config.nvidiumChunkFixEnabled)
-                .setDefaultValue(false)
-                .setTooltip(Component.translatable("config." + ASTTweaks.MOD_ID + ".nvidiumchunkfix.enabled.tooltip"))
-                .setSaveConsumer(value -> config.nvidiumChunkFixEnabled = value)
-                .build());
-
-        renderFix.addEntry(nvidiumChunkFixSub.build());
-        *///?}
-
-        //? if <26.1 {
-        /*// ============================
-        // Void Trade category (座標指定ワークフローのループ実行、1.20.1 以前のみ)
-        // ============================
-        ConfigCategory voidTrade = builder.getOrCreateCategory(
-                Component.translatable("config." + ASTTweaks.MOD_ID + ".category.voidtrade"));
-
-        voidTrade.addEntry(entryBuilder
-                .startBooleanToggle(
-                        Component.translatable("config." + ASTTweaks.MOD_ID + ".voidtrade.enabled"),
-                        config.voidTradeEnabled)
-                .setDefaultValue(false)
-                .setTooltip(Component.translatable("config." + ASTTweaks.MOD_ID + ".voidtrade.enabled.tooltip"))
-                .setSaveConsumer(value -> config.voidTradeEnabled = value)
-                .build());
-
-        voidTrade.addEntry(entryBuilder
-                .startIntField(
-                        Component.translatable("config." + ASTTweaks.MOD_ID + ".voidtrade.loopCount"),
-                        config.voidTradeLoopCount)
-                .setMin(0).setMax(100000)
-                .setDefaultValue(0)
-                .setTooltip(Component.translatable("config." + ASTTweaks.MOD_ID + ".voidtrade.loopCount.tooltip"))
-                .setSaveConsumer(value -> config.voidTradeLoopCount = value)
-                .build());
-
-        voidTrade.addEntry(entryBuilder
-                .startIntField(
-                        Component.translatable("config." + ASTTweaks.MOD_ID + ".voidtrade.stepTimeout"),
-                        config.voidTradeStepTimeoutSeconds)
-                .setMin(5).setMax(3600)
-                .setDefaultValue(120)
-                .setTooltip(Component.translatable("config." + ASTTweaks.MOD_ID + ".voidtrade.stepTimeout.tooltip"))
-                .setSaveConsumer(value -> config.voidTradeStepTimeoutSeconds = value)
-                .build());
-
-        voidTrade.addEntry(entryBuilder
-                .startIntField(
-                        Component.translatable("config." + ASTTweaks.MOD_ID + ".voidtrade.extraWait"),
-                        config.voidTradeExtraWaitTicks)
-                .setMin(0).setMax(1200)
-                .setDefaultValue(0)
-                .setTooltip(Component.translatable("config." + ASTTweaks.MOD_ID + ".voidtrade.extraWait.tooltip"))
-                .setSaveConsumer(value -> config.voidTradeExtraWaitTicks = value)
-                .build());
-
-        voidTrade.addEntry(new ButtonEntry(
-                Component.translatable("config." + ASTTweaks.MOD_ID + ".voidtrade.workflow.button"),
-                button -> McClient.setScreen(new VoidTradeWorkflowScreen(McClient.screen()))
-        ));
-
-        voidTrade.addEntry(new KeyComboEntry(
-                Component.translatable("config." + ASTTweaks.MOD_ID + ".keybind.voidTradeToggle"),
-                config.voidTradeToggleKey,
-                new KeyCombo(-1, -1),
-                combo -> config.voidTradeToggleKey.copyFrom(combo)));
-        *///?}
+        // 一部のバージョンにしか無い機能（Void Trade、Nvidium Chunk Fix）の設定
+        VersionFeatures.addConfigEntries(builder, entryBuilder, renderFix, config);
 
         builder.setSavingRunnable(config::save);
 

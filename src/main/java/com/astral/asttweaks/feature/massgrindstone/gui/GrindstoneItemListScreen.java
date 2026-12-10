@@ -3,6 +3,7 @@ package com.astral.asttweaks.feature.massgrindstone.gui;
 import com.astral.asttweaks.feature.FeatureManager;
 import com.astral.asttweaks.feature.massgrindstone.MassGrindstoneConfig;
 import com.astral.asttweaks.feature.massgrindstone.MassGrindstoneFeature;
+import com.astral.asttweaks.util.Enchants;
 import com.astral.asttweaks.util.ItemDisplay;
 import com.astral.asttweaks.util.McClient;
 import com.astral.asttweaks.util.gui.CompatListEntry;
@@ -17,17 +18,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-//? if >=26.1 {
-import net.minecraft.core.component.DataComponents;
-//?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-//? if >=26.1 {
-import net.minecraft.world.item.enchantment.Enchantable;
-//?}
 
 /**
  * Screen for configuring mass grindstone item whitelist/blacklist.
@@ -174,12 +169,7 @@ public class GrindstoneItemListScreen extends CompatScreen {
                 enchantInfo = Component.translatable("config.asttweaks.massgrindstone.enchantedbook")
                         .withStyle(ChatFormatting.LIGHT_PURPLE);
             } else {
-                //? if >=26.1 {
-                Enchantable enchantable = stack.get(DataComponents.ENCHANTABLE);
-                int enchantability = enchantable != null ? enchantable.value() : 0;
-                //?} else {
-                /*int enchantability = item.getEnchantmentValue();
-                *///?}
+                int enchantability = Enchants.enchantability(stack);
                 enchantInfo = Component.literal(String.format("Enchantability: %d", enchantability))
                         .withStyle(ChatFormatting.GRAY);
             }

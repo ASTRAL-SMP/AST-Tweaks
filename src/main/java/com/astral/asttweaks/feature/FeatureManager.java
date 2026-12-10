@@ -21,12 +21,6 @@ import com.astral.asttweaks.feature.syncertune.SyncerTuneFeature;
 import com.astral.asttweaks.feature.updatechecker.UpdateCheckerFeature;
 import com.astral.asttweaks.feature.villagerlink.VillagerLinkFeature;
 import com.astral.asttweaks.feature.worldborderfix.WorldBorderFixFeature;
-//? if <26.1 {
-/*import com.astral.asttweaks.feature.voidtrade.VoidTradeFeature;
-*///?}
-//? if <1.20 {
-/*import com.astral.asttweaks.feature.nvidiumchunkfix.NvidiumChunkFixFeature;
-*///?}
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 import java.util.HashMap;
@@ -75,12 +69,8 @@ public class FeatureManager {
         registerFeature(new PortalProtectFeature());
         registerFeature(new SyncerTuneFeature());
         registerFeature(new WorldBorderFixFeature());
-        //? if <26.1 {
-        /*registerFeature(new VoidTradeFeature());
-        *///?}
-        //? if <1.20 {
-        /*registerFeature(new NvidiumChunkFixFeature());
-        *///?}
+        // 一部のバージョンにしか無い機能（Void Trade、Nvidium Chunk Fix）
+        VersionFeatures.register(this);
 
         // Initialize all features
         for (Feature feature : features.values()) {
@@ -264,22 +254,4 @@ public class FeatureManager {
     public WorldBorderFixFeature getWorldBorderFixFeature() {
         return (WorldBorderFixFeature) getFeature("worldborderfix");
     }
-
-    //? if <26.1 {
-    /*/^*
-     * Get the void trade feature (1.20.1 以前のみ).
-     ^/
-    public VoidTradeFeature getVoidTradeFeature() {
-        return (VoidTradeFeature) getFeature("voidtrade");
-    }
-    *///?}
-
-    //? if <1.20 {
-    /*/^*
-     * Get the Nvidium chunk fix feature (1.19.4 のみ).
-     ^/
-    public NvidiumChunkFixFeature getNvidiumChunkFixFeature() {
-        return (NvidiumChunkFixFeature) getFeature("nvidiumchunkfix");
-    }
-    *///?}
 }

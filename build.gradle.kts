@@ -12,6 +12,27 @@ base.archivesName = prop("mod.archives_name")
 
 val javaVersion: Int = if (sc.current.parsed >= "26.1") 25 else 17
 
+// バージョンで中身が変わるクラスは src/mc/<範囲>/java に素の Java で置く（src/main/java は全バージョン共通）。
+// 範囲はディレクトリ名で表す: "1.19"（1.19.x だけ）/ "1.19-1.20"（1.19.x〜1.20.x）/ "26.2+"（26.2 以降すべて）
+fun inRange(range: String): Boolean {
+    val current = sc.current.version.split(".").map(String::toInt)
+    // 範囲の端は "26.1" のように系列で書くので、その桁数までで比べる（26.1.2 は 26.1 に含まれる）
+    fun compareTo(bound: String): Int {
+        val parts = bound.split(".").map(String::toInt)
+        for (i in parts.indices) {
+            val c = current.getOrElse(i) { 0 }.compareTo(parts[i])
+            if (c != 0) return c
+        }
+        return 0
+    }
+    if (range.endsWith("+")) return compareTo(range.dropLast(1)) >= 0
+    val bounds = range.split("-")
+    return compareTo(bounds.first()) >= 0 && compareTo(bounds.last()) <= 0
+}
+rootProject.file("src/mc").listFiles { dir -> dir.isDirectory && inRange(dir.name) }?.sorted()?.forEach {
+    sourceSets["main"].java.srcDir(it.resolve("java"))
+}
+
 repositories {
     fun strictMaven(url: String, alias: String, vararg groups: String) = exclusiveContent {
         forRepository { maven(url) { name = alias } }
