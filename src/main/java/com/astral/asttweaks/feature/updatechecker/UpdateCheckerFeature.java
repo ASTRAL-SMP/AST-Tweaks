@@ -90,7 +90,7 @@ public class UpdateCheckerFeature implements Feature {
         config.setEnabled(enabled);
     }
 
-    private boolean shouldShowTitlePopup() {
+    public boolean shouldShowTitlePopup() {
         if (!config.isEnabled() || !config.isShowOnTitleScreen()) {
             return false;
         }

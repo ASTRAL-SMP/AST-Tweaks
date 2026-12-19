@@ -19,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
  */
 public class GitHubApiClient {
     private static final String API_BASE = "https://api.github.com";
-    private static final String USER_AGENT;
+    public static final String USER_AGENT;
     private static final Gson GSON = new GsonBuilder().create();
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(10);
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
