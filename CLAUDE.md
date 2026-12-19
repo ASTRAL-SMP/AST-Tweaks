@@ -1,14 +1,14 @@
 # AST-Tweaks
 
-Minecraft 1.19.4 / 1.20.1 / 26.1 / 26.2 / 26.3 向けのクライアントサイド Fabric Mod。Cloth Config ベースの設定システムと独自の KeyCombo キーバインドシステムを採用し、複数の便利機能を提供します。
+Minecraft 1.19.4 / 1.20.1 / 1.21.1 / 1.21.4 / 1.21.11 / 26.1 / 26.2 / 26.3 / 26.4 向けのクライアントサイド Fabric Mod。Cloth Config ベースの設定システムと独自の KeyCombo キーバインドシステムを採用し、複数の便利機能を提供します。
 1 つのブランチ・1 つのソースツリーから Stonecutter で全バージョンの jar をビルドします（詳細は「マルチバージョン（Stonecutter）」）。
 
 ## プロジェクト概要
 
 - **パッケージ名**: `com.astral.asttweaks`
-- **Minecraft**: 1.19.4, 1.20.1, 26.1.2, 26.2, 26.3（`settings.gradle.kts` の `versions(...)`）
+- **Minecraft**: 1.19.4, 1.20.1, 1.21.1, 1.21.4, 1.21.11, 26.1.2, 26.2, 26.3, 26.4.1（`settings.gradle.kts` の `versions(...)`）
 - **マッピング**: 全バージョン Mojang 名（26.1 以降は難読化なしのため Loom の非リマップ変種を使う）
-- **Java**: Gradle は JDK 25 で動かす。1.19.4 / 1.20.1 は `--release 17`、26.x は `--release 25` でコンパイル
+- **Java**: Gradle は JDK 25 で動かす。1.19.4 / 1.20.1 は `--release 17`、1.21.x は `--release 21`、26.x は `--release 25` でコンパイル
 - **Mod Version**: `stonecutter.properties.toml` の `mod.version`（jar 名は `ast-tweaks-<mod.version>+mc<MC>.jar`）
 - **設定基盤**: Cloth Config + 独自 Gson JSON 設定
 - **ライセンス**: Apache-2.0
@@ -61,6 +61,7 @@ Gradle は JDK 25 で実行する（26.x のコンパイルに必要。この環
 | 19 | Block Entity Culling | 指定したブロックエンティティタイプの BlockEntityRenderer 描画を完全に抑制。チェスト・シュルカー・エンダーチェスト等は単体ブロック（板材／黒曜石／羊毛）で代替表示 |
 | 20 | Villager Protect | 村人（任意で行商人・アイアンゴーレム）への攻撃をクライアント側でキャンセル。スニークで一時解除可 |
 | 21 | Villager Trade Highlight | 村人の取引可否を村人本体の色付けで表示（緑=取引可、黄=取引可だが値上がり、赤=取引不可）。モデル自体に色を付けるため壁越しには見えない。ItemScrollerお気に入り＋セッション中に取引した項目が分かる村人はその取引だけで判定（TweakerMoreのautoVillagerTradeFavorites対応）。TweakerMoreのServerDataSyncer（要OP Lv2）があれば画面を開かなくても在庫を自動同期 |
+| 22 | Star Prompt | 使い始めて 1 日後からタイトル画面で GitHub のスターをお願いする画面を出す。GitHub Device Flow でログインし、`GET /user/starred/{owner}/{repo}` でスター済みを確認できたら以後表示しない（未確認なら 7 日ごと）。トークンはメモリにだけ持ち、保存するのは確認済みフラグだけ。`GitHubStarClient.CLIENT_ID` が空のときはボタンでリポジトリを開くだけ |
 
 全機能はデフォルトで無効（Scoreboardを除く）。設定画面またはキーバインドから個別に有効化できます。
 
@@ -102,6 +103,7 @@ src/main/java/com/astral/asttweaks/
 │   ├── pickprotect/                  # PickProtectFeature, PickProtectConfig, gui/PickProtectSlotScreen
 │   ├── portalprotect/                # PortalProtectFeature, PortalProtectConfig
 │   ├── blockentityculling/           # BlockEntityCullingFeature, BlockEntityCullingConfig, gui/BlockEntityListScreen
+│   ├── starprompt/                   # StarPromptFeature, StarPromptScreen, GitHubStarClient（Device Flow とスター確認）
 │   └── updatechecker/                # UpdateCheckerFeature, UpdateCheckerConfig, GitHubApiClient, GitHubRelease, UpdateNotification, CheckFrequency, UpdateAvailableScreen, UpdateDownloader, ResidualCleanup
 ├── mixin/                            # クライアントMixin（一部はバージョン限定）
 │   ├── InGameHudMixin.java           # HUD描画（スコアボード等）
@@ -197,9 +199,11 @@ public class MyFeature implements Feature {
 - `PickBlockMixin` - Pick Block 保護スロット制御
 - `ClientPlayNetworkHandlerMixin` - 村人への攻撃キャンセル、取引相手の記録
 - `BlockEntityRenderDispatcherMixin` - ブロックエンティティ描画抑制と代替ブロック描画
-- 26.1 以降のみ: `ClientInputAccessor`, `ClientDebugSubscriberMixin`, `ServerDebugSubscribersMixin`
-- 26.1.x のみ: `EntityHitboxDebugRendererMixin`（26.1 の F3+B ヒットボックス描画は `shouldRender` を通らないため。26.2 以降はバニラが判定する）
-- 1.20.1 以前のみ: `DebugInfoSenderMixin`, `VillageDebugRendererAccessor`, `VillageDebugRendererBrainAccessor`, `VoidTradeInputMixin`, `MerchantScreenAccessor`, `MerchantScreenHandlerAccessor`
+- 1.21.11 以降のみ: `ClientInputAccessor`, `ClientDebugSubscriberMixin`, `ServerDebugSubscribersMixin`
+- 1.21.11〜26.1.x のみ: `EntityHitboxDebugRendererMixin`（F3+B ヒットボックス描画が `shouldRender` を通らないため。26.2 以降はバニラが判定する）
+- 1.21.4 以前のみ: `DebugInfoSenderMixin`（村人の脳のデバッグ情報を `DebugPackets` から送る。1.21.x はバニラの送信処理が空なので自分で `BrainDebugPayload` を組み立てる）, `VillageDebugRendererAccessor`
+- 1.21.1 以前のみ: `VoidTradeInputMixin`, `MerchantScreenAccessor`, `MerchantScreenHandlerAccessor`
+- 1.20.1 以前のみ: `VillageDebugRendererBrainAccessor`
 
 **Sodium / Nvidium 互換 Mixin** (`asttweaks.sodium.mixins.json`, `asttweaks.nvidium.mixins.json`) - 1.19.4 のみ（他のバージョンでは空の設定になる）。
 
@@ -283,24 +287,28 @@ Task tool使用時:
 src/main/java/          全バージョン共通
 src/mc/1.19/java/       1.19.x だけ
 src/mc/1.19-1.20/java/  1.19.x〜1.20.x
+src/mc/1.21.4/java/     1.21.4 だけ
 src/mc/26.1/java/       26.1.x だけ
 src/mc/26.2+/java/      26.2 以降すべて
 ```
 
-- 範囲はディレクトリ名で表す（`X` / `X-Y` / `X+`。`26.1` のように系列で書き、`26.1.2` は `26.1` に含まれる）。新しい範囲が要るときはディレクトリを作るだけでよい
+- 範囲はディレクトリ名で表す（`X` / `X-Y` / `X+`）。境界は書いた桁数までで比べるので、`1.21` は 1.21.1 / 1.21.4 / 1.21.11 をすべて含み、`1.21.4` は 1.21.4 だけ、`26.1` は 26.1.2 を含む。新しい範囲が要るときはディレクトリを作るだけでよい
 - あるクラスは、どのバージョンでもちょうど 1 つのディレクトリから入るように置く。足りない・重なっていると、そのバージョンのコンパイルが失敗する
-- `src/mc/` 以下は書いた通りにコンパイルされる。下の文字列置換は効かないので、その範囲の Minecraft の名前をそのまま書く（1.20.1 以前なら `ResourceLocation`）。`1.19-1.20` で `level()` / `onGround()` が要るときは `EntityCompat` を使う
+- `src/mc/` 以下は書いた通りにコンパイルされる。下の文字列置換は効かないので、その範囲の Minecraft の名前をそのまま書く（1.21.4 以前なら `ResourceLocation`）。1.19 と 1.20 以降をまたぐ範囲（`1.19-1.20` など）で `level()` / `onGround()` が要るときは `EntityCompat` を使う
 - 同じ内容を複数の範囲に重複させない。大きなクラスは `src/main/java` に残し、違う部分だけを小さなクラスにして `src/mc/` に出す（例: `VillagerLinkFeature` と `VillagerLinkBackend`、`AutoRestockConfig` と `AutoRestockItemData`、`ScoreboardRenderer` と `ScoreboardAccess`）
 - 一部のバージョンにしか無い機能は、クラスをその範囲のディレクトリに置く。機能の登録と設定画面への追加は `feature/VersionFeatures`、`ModConfig` の設定項目は `config/VersionSpecificConfig`（どちらも範囲別）に書く
-- 名前だけが違うシンボルは、`src/main/java` に限り `stonecutter.gradle.kts` の `replacements` で機械的に置換している: `Identifier`↔`ResourceLocation`、`ContainerInput`↔`ClickType`、`handleContainerInput`↔`handleInventoryMouseClick`、`npc.villager.Villager`↔`npc.Villager`、`level()`↔`getLevel()`、`onGround()`↔`isOnGround()`、`BuiltInRegistries.X.getValue(`↔`.get(`。ソースは 26.1 側の名前で書く
+- 名前だけが違うシンボルは、`src/main/java` に限り `stonecutter.gradle.kts` の `replacements` で機械的に置換している: `Identifier`↔`ResourceLocation` と `npc.villager.Villager`↔`npc.Villager`（1.21.11 から）、`ContainerInput`↔`ClickType` と `handleContainerInput`↔`handleInventoryMouseClick`（26.1 から）、`BuiltInRegistries.X.getValue(`↔`.get(`（1.21.2 から）、`level()`↔`getLevel()` と `onGround()`↔`isOnGround()`（1.20 から）、`Math.clamp(`↔`Mth.clamp(`（26.4 から）。ソースは 26.1 側の名前で書く
 - 差分が広い API は `util/` のヘルパー（実装は範囲別）に閉じ込めてあり、機能側のコードはバージョンを意識しない:
-  - `McClient`（画面の取得/設定、HUD 非表示、F3 表示、チャット、チャンク再構築、アクションバー、選択スロット。26.2 で置き場所が変わったものは `ClientParts`）
+  - `McClient`（画面の取得/設定、HUD 非表示、F3 表示、チャット、チャンク再構築、アクションバー、選択スロット。26.2 で置き場所が変わったものは `ClientParts`、1.21.x と 1.21.11 以降で違う F3・選択スロットは `ClientState`、チャットとアクションバーの送り方は `Messages`）
   - `KeyInput`（キー/マウスの押下判定と表示名。26.3 は GLFW でなく SDL のキーコード）
   - `Enchants` / `Foods` / `Ids` / `Stacks`（エンチャント判定、食料情報、Identifier 生成、アイテムの分類と付加データ）、`Links`（URL を開く）
+  - 1.21 以降の細かい差分: `Nbt`（NBT の読み出し。1.21.11 で Optional 系の API に変わった）、`VanillaLoad`（タイトル画面でのバニラデータ読み込み）、`ItemComponents`（コンテナの中身、コンポーネントの束縛判定）、`Enchantability`（1.21.2 で `Enchantable` コンポーネントに変わった）
   - `util/gui/`: `Gfx`（PoseStack / GuiGraphics / GuiGraphicsExtractor の描画 API を統一）、`CompatScreen`・`CompatSelectionList`・`CompatListEntry`・`CompatConfigEntry`（描画・入力メソッドのシグネチャ差を吸収する基底クラス）、`GuiEvents`（子ウィジェットへのイベント転送）
+- `Gfx` の描画のうち 1.20〜1.21.4 で API が違う部分（テクスチャ・スプライト・背景）は `GuiDraw`、`KeyEvent` / `CharacterEvent` の生成は `KeyEvents`（26.4 で `KeyEvent` の引数が増えた）に分けてある
+- 1.21.1 / 1.21.4 の `Screen.render` は自分で背景を描き、ぼかしは 1 フレームに 1 回しか描けないので、`CompatScreen` が先に背景を描いて `Screen.render` からの 2 回目を止めている
 - 新しい画面は `Screen` でなく `CompatScreen`（リストは `CompatSelectionList` / `CompatListEntry`、Cloth Config の行は `CompatConfigEntry`）を継承し、`draw(Gfx, ...)` と `onMouseClicked(...)` 等のフックを実装する
 - Stonecutter はリソースを処理しない。`fabric.mod.json` と `*.mixins.json` は `processResources` の `${...}` 展開でバージョン差を埋める
-- バージョン限定の機能: Void Trade は 1.20.1 以前（26.1 で取引距離制限が入ったため）、Nvidium Chunk Fix と Sodium 互換 Mixin は 1.19.4 のみ
+- バージョン限定の機能: Void Trade は 1.21.1 以前（1.21.2 で `MerchantMenu.stillValid` が村人との距離を見るようになり、取引画面が閉じられるため）、Nvidium Chunk Fix と Sodium 互換 Mixin は 1.19.4 のみ
 
 ### バージョンの追加・変更
 
@@ -311,7 +319,7 @@ src/mc/26.2+/java/      26.2 以降すべて
 ### リリース
 
 - タグは `v<mod.version>`（例: `v1.3.0`）1 つ。release.yml が全バージョンをビルドし、1 つのリリースに `ast-tweaks-1.3.0+mc<MC>.jar` を全部載せる
-- アップデートチェッカーは jar 名の `mc1.19` / `mc26.1` などで自分のバージョンの jar を選ぶ。1.1.29 以前は `/releases/latest` の最初の jar を取るので、1.19.4 の jar を最初にアップロードしている
+- アップデートチェッカーは jar 名の `mc1.21.4` などが自分の Minecraft バージョンと完全に一致する jar を選び、無ければ系列（`mc1.19` / `mc26.1` など）で 1 つだけ見つかった jar を使う。1.1.29 以前は `/releases/latest` の最初の jar を取るので、1.19.4 の jar を最初にアップロードしている
 - 26.3 はキーコード体系が GLFW から SDL に変わっているため、既存設定のキーバインドは 26.3 では設定し直しが必要
 
 ## PR本文のスタイル

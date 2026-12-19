@@ -6,11 +6,11 @@
 
 **Minecraft Fabric クライアントサイドMod — 便利機能・自動化ツール集**
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.19.4_|_1.20.1_|_26.1.2_|_26.2_|_26.3-green?logo=mojang-studios)](#対応バージョン)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.19.4_|_1.20.1_|_1.21.1_|_1.21.4_|_1.21.11_|_26.1.2_|_26.2_|_26.3_|_26.4.1-green?logo=mojang-studios)](#対応バージョン)
 [![Fabric](https://img.shields.io/badge/Fabric-Loader-blue)](https://fabricmc.net/)
 [![Release](https://img.shields.io/github/v/release/ASTRAL-SMP/AST-Tweaks?label=Release)](https://github.com/ASTRAL-SMP/AST-Tweaks/releases/latest)
 [![License](https://img.shields.io/badge/License-Apache_2.0-yellow)](LICENSE)
-[![Java](https://img.shields.io/badge/Java-17_%2F_25-orange)](https://adoptium.net/)
+[![Java](https://img.shields.io/badge/Java-17_%2F_21_%2F_25-orange)](https://adoptium.net/)
 
 </div>
 
@@ -18,11 +18,11 @@
 
 ## 概要
 
-AST-Tweaks は、Minecraft **1.19.4 / 1.20.1 / 26.1.2 / 26.2 / 26.3** 向けの Fabric クライアントサイド Mod です。  
+AST-Tweaks は、Minecraft **1.19.4 / 1.20.1 / 1.21.1 / 1.21.4 / 1.21.11 / 26.1.2 / 26.2 / 26.3 / 26.4.1** 向けの Fabric クライアントサイド Mod です。  
 サバイバルプレイを快適にする自動化機能やユーティリティを多数搭載しています。
 
 > [!NOTE]
-> **v1.3.0 で Minecraft 1.20.1 / 26.2 / 26.3 に対応しました。**
+> **v1.4.0 で Minecraft 1.21.1 / 1.21.4 / 1.21.11 / 26.4.1 に対応しました。**
 > 1 つのリリースに Minecraft バージョンごとの jar が並んでいるので、使うバージョンに合うものを選んでください。
 > 各バージョンの変更内容は [CHANGELOG.md](CHANGELOG.md) にまとめています。
 
@@ -32,9 +32,13 @@ AST-Tweaks は、Minecraft **1.19.4 / 1.20.1 / 26.1.2 / 26.2 / 26.3** 向けの 
 |-----------|----------------------|---------------|------|
 | 1.19.4 | `ast-tweaks-<version>+mc1.19.4.jar` | 0.14.21 以上 | 17 以上 |
 | 1.20.1 | `ast-tweaks-<version>+mc1.20.1.jar` | 0.14.21 以上 | 17 以上 |
+| 1.21.1 | `ast-tweaks-<version>+mc1.21.1.jar` | 0.16.10 以上 | 21 以上 |
+| 1.21.4 | `ast-tweaks-<version>+mc1.21.4.jar` | 0.16.10 以上 | 21 以上 |
+| 1.21.11 | `ast-tweaks-<version>+mc1.21.11.jar` | 0.18.1 以上 | 21 以上 |
 | 26.1.2 | `ast-tweaks-<version>+mc26.1.2.jar` | 0.18.4 以上 | 25 以上 |
 | 26.2 | `ast-tweaks-<version>+mc26.2.jar` | 0.18.4 以上 | 25 以上 |
 | 26.3 | `ast-tweaks-<version>+mc26.3.jar` | 0.18.4 以上 | 25 以上 |
+| 26.4.1 | `ast-tweaks-<version>+mc26.4.1.jar` | 0.18.4 以上 | 25 以上 |
 
 一部の機能は特定のバージョンだけで使えます（[機能一覧](#機能一覧)の「対応」列を参照）。
 
@@ -52,7 +56,7 @@ AST-Tweaks は、Minecraft **1.19.4 / 1.20.1 / 26.1.2 / 26.2 / 26.3** 向けの 
 | **Auto Repair** | 経験値ボトルで修繕付きのアイテムや装備中の防具を高速修理（Tweakeroo スタイル） | |
 | **Auto Restock** | 指定したスロットを、インベントリや開いたコンテナから目標の個数まで自動補充（オフハンド・保護スロット対応） | |
 | **Auto Drop** | 保護スロット・除外アイテム以外をまとめてドロップ（実行キー / 画面を開いたときに発動） | |
-| **Void Trade** | 座標付きのワークフローでボイドトレードを自動化（Item Scroller のお気に入り対応、プリセット保存・共有） | 1.19.4 / 1.20.1 |
+| **Void Trade** | 座標付きのワークフローでボイドトレードを自動化（Item Scroller のお気に入り対応、プリセット保存・共有） | 1.19.4 / 1.20.1 / 1.21.1 |
 
 ### インベントリ・アイテム
 
@@ -91,6 +95,7 @@ AST-Tweaks は、Minecraft **1.19.4 / 1.20.1 / 26.1.2 / 26.2 / 26.3** 向けの 
 | **Notepad** | ゲーム内メモ帳 | |
 | **Syncer Tune** | 周りのブロックエンティティ数に応じて TweakerMore の Server Data Syncer の設定を自動調整 | TweakerMore 導入時 |
 | **Update Checker** | GitHub Releases から新しいバージョンを確認し、タイトル画面でお知らせ。使っている Minecraft バージョン向けの jar をそのままダウンロードできる | |
+| **GitHub スターのお願い** | 使い始めて 1 日たつと、タイトル画面で GitHub のスターをお願いする画面を出す。ボタンから GitHub にログインしてスターすると、スターを確認できた時点で出なくなる（「あとで」なら 7 日後にまた出る） | |
 
 ## インストール
 

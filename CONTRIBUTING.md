@@ -6,7 +6,7 @@ AST-Tweaks へのコントリビューションを歓迎します！
 
 ### 前提条件
 
-- JDK 25（1.19.4 / 1.20.1 も同じ JDK で `--release 17` としてビルドします）
+- JDK 25（1.19.4 / 1.20.1 は `--release 17`、1.21.x は `--release 21` として同じ JDK でビルドします）
 - Git
 
 ### 手順
@@ -23,7 +23,7 @@ IDE で開く場合は、IntelliJ IDEA を推奨します。Gradle プロジェ�
 
 ## マルチバージョン構成（Stonecutter）
 
-1 つのソースから、[Stonecutter](https://stonecutter.kikugie.dev/) で 1.19.4 / 1.20.1 / 26.1.2 / 26.2 / 26.3 の jar をビルドしています。
+1 つのソースから、[Stonecutter](https://stonecutter.kikugie.dev/) で 1.19.4 / 1.20.1 / 1.21.1 / 1.21.4 / 1.21.11 / 26.1.2 / 26.2 / 26.3 / 26.4.1 の jar をビルドしています。
 
 | ファイル | 内容 |
 |----------|------|
@@ -39,16 +39,17 @@ IDE で開く場合は、IntelliJ IDEA を推奨します。Gradle プロジェ�
 ```
 src/main/java/          全バージョン共通
 src/mc/1.19-1.20/java/  1.19.x〜1.20.x
+src/mc/1.21.4/java/     1.21.4 だけ
 src/mc/26.1/java/       26.1.x だけ
 src/mc/26.2+/java/      26.2 以降すべて
 ```
 
-- 範囲はディレクトリ名（`X` / `X-Y` / `X+`）で決まります。あるクラスが、どのバージョンでもちょうど 1 つのディレクトリから入るように置いてください（足りない・重なっているとコンパイルエラーになります）
+- 範囲はディレクトリ名（`X` / `X-Y` / `X+`）で決まります。境界は書いた桁数までで比べるので、`1.21` は 1.21.1 / 1.21.4 / 1.21.11 をすべて含み、`1.21.4` は 1.21.4 だけです。あるクラスが、どのバージョンでもちょうど 1 つのディレクトリから入るように置いてください（足りない・重なっているとコンパイルエラーになります）
 - `src/mc/` 以下は書いた通りにコンパイルされるので、その範囲の Minecraft の名前をそのまま書きます
 - 同じ内容を複数の範囲に重複させないでください。大きなクラスは共通のまま残し、違う部分だけを小さなクラスにして `src/mc/` に出します（例: `VillagerLinkFeature` と `VillagerLinkBackend`）
 - 名前が変わっただけのクラスやメソッドは、`stonecutter.gradle.kts` の `replacements` の置換ルールで吸収しています（`src/main/java` にだけ効きます）
 - 共通化できる差分は `util/`（`McClient`、`KeyInput`、`gui/Gfx`、`gui/CompatScreen` など）のヘルパーにまとめています
-- 特定のバージョンだけの機能（Void Trade は 1.20.1 以前、Nvidium Chunk Fix は 1.19.4 のみなど）の登録は `feature/VersionFeatures`、設定項目は `config/VersionSpecificConfig` に書きます
+- 特定のバージョンだけの機能（Void Trade は 1.21.1 以前、Nvidium Chunk Fix は 1.19.4 のみなど）の登録は `feature/VersionFeatures`、設定項目は `config/VersionSpecificConfig` に書きます
 - Stonecutter の `//? if` コメントによる分岐は使いません
 
 ### アクティブなバージョン
