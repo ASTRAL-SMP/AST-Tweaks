@@ -110,6 +110,10 @@ public class ModConfig extends VersionSpecificConfig {
     public boolean updateCheckerShowOnTitleScreen = true;
     public String updateCheckerSkippedVersion = "";
 
+    // GitHub スターのお願い（タイトル画面のポップアップ）。GitHub でスターを確認できたら出さない
+    public boolean starPromptVerified = false;
+    public long starPromptNextAt = 0;           // 次に出す時刻（エポックミリ秒）。0 は未設定
+
     // Bone meal filter settings
     public boolean boneMealFilterEnabled = false;
     public Set<String> boneMealFilterWhitelist = new HashSet<>();
@@ -326,6 +330,8 @@ public class ModConfig extends VersionSpecificConfig {
                     if (loaded.updateCheckerSkippedVersion != null) {
                         this.updateCheckerSkippedVersion = loaded.updateCheckerSkippedVersion;
                     }
+                    this.starPromptVerified = loaded.starPromptVerified;
+                    this.starPromptNextAt = loaded.starPromptNextAt;
                     this.boneMealFilterEnabled = loaded.boneMealFilterEnabled;
                     if (loaded.boneMealFilterWhitelist != null) {
                         this.boneMealFilterWhitelist = new HashSet<>(loaded.boneMealFilterWhitelist);

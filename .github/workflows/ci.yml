@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # 26.x のコンパイルに JDK 25 が要る。1.19.4 / 1.20.1 は同じ JDK で --release 17 にしている
+      # 26.x のコンパイルに JDK 25 が要る。1.19.4 / 1.20.1 は --release 17、1.21.x は --release 21 にしている
       - name: Setup Java 25
         uses: actions/setup-java@v4
         with:

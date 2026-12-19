@@ -3,7 +3,7 @@ package com.astral.asttweaks.util;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * ResourceLocation（1.21.11 以前は ResourceLocation）の生成。1.21 からコンストラクタが非公開になった。
+ * ResourceLocation（1.21.11 から Identifier）の生成。
  */
 public final class Ids {
     private Ids() {}

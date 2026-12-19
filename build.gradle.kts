@@ -10,7 +10,11 @@ version = "${prop("mod.version")}+mc${sc.current.version}"
 group = prop("mod.group")
 base.archivesName = prop("mod.archives_name")
 
-val javaVersion: Int = if (sc.current.parsed >= "26.1") 25 else 17
+val javaVersion: Int = when {
+    sc.current.parsed >= "26.1" -> 25
+    sc.current.parsed >= "1.20.5" -> 21
+    else -> 17
+}
 
 // バージョンで中身が変わるクラスは src/mc/<範囲>/java に素の Java で置く（src/main/java は全バージョン共通）。
 // 範囲はディレクトリ名で表す: "1.19"（1.19.x だけ）/ "1.19-1.20"（1.19.x〜1.20.x）/ "26.2+"（26.2 以降すべて）
@@ -102,16 +106,20 @@ tasks.processResources {
 
     // Mixin はバージョンごとに有無が変わるので、設定ファイルのクラス一覧をここで組み立てる
     fun jsonList(vararg names: String) = names.joinToString(",\n    ") { "\"$it\"" }
-    val legacy = sc.current.parsed < "26.1"
+    // 1.21.4 以前は脳のデバッグ情報を DebugPackets から送り、1.21.11 以降は DebugSubscriptions で受け取る
+    val brainPackets = sc.current.parsed < "1.21.11"
     val mixinProps = mapOf(
         "java" to "JAVA_$javaVersion",
-        "server_mixins" to (if (legacy) jsonList("DebugInfoSenderMixin") else jsonList("ServerDebugSubscribersMixin")),
-        "client_mixins" to (if (legacy)
-            jsonList("VillageDebugRendererAccessor", "VillageDebugRendererBrainAccessor", "VoidTradeInputMixin",
-                "MerchantScreenAccessor", "MerchantScreenHandlerAccessor")
-        else if (sc.current.parsed < "26.2")
-            jsonList("ClientInputAccessor", "ClientDebugSubscriberMixin", "EntityHitboxDebugRendererMixin")
-        else jsonList("ClientInputAccessor", "ClientDebugSubscriberMixin")),
+        "server_mixins" to (if (brainPackets) jsonList("DebugInfoSenderMixin") else jsonList("ServerDebugSubscribersMixin")),
+        "client_mixins" to when {
+            sc.current.parsed < "1.21" -> jsonList("VillageDebugRendererAccessor", "VillageDebugRendererBrainAccessor",
+                "VoidTradeInputMixin", "MerchantScreenAccessor", "MerchantScreenHandlerAccessor")
+            sc.current.parsed < "1.21.2" -> jsonList("VillageDebugRendererAccessor",
+                "VoidTradeInputMixin", "MerchantScreenAccessor", "MerchantScreenHandlerAccessor")
+            brainPackets -> jsonList("VillageDebugRendererAccessor")
+            sc.current.parsed < "26.2" -> jsonList("ClientInputAccessor", "ClientDebugSubscriberMixin", "EntityHitboxDebugRendererMixin")
+            else -> jsonList("ClientInputAccessor", "ClientDebugSubscriberMixin")
+        },
         // Sodium / Nvidium 互換 Mixin は 1.19.4 だけ。他のバージョンでは空の設定にする
         "sodium_plugin" to (if (sc.current.version == "1.19.4") "\"plugin\": \"com.astral.asttweaks.mixin.sodium.SodiumMixinPlugin\"," else ""),
         "sodium_mixins" to (if (sc.current.version == "1.19.4") jsonList("SodiumFluidRendererMixin") else ""),

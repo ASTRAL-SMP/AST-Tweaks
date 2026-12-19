@@ -18,6 +18,7 @@ import com.astral.asttweaks.feature.portalprotect.PortalProtectFeature;
 import com.astral.asttweaks.feature.scoreboard.ScoreboardFeature;
 import com.astral.asttweaks.feature.silktouchswitch.SilkTouchSwitchFeature;
 import com.astral.asttweaks.feature.syncertune.SyncerTuneFeature;
+import com.astral.asttweaks.feature.starprompt.StarPromptFeature;
 import com.astral.asttweaks.feature.updatechecker.UpdateCheckerFeature;
 import com.astral.asttweaks.feature.villagerlink.VillagerLinkFeature;
 import com.astral.asttweaks.feature.worldborderfix.WorldBorderFixFeature;
@@ -58,6 +59,7 @@ public class FeatureManager {
         registerFeature(new AutoRepairFeature());
         registerFeature(new MassGrindstoneFeature());
         registerFeature(new UpdateCheckerFeature());
+        registerFeature(new StarPromptFeature());
         registerFeature(new InventorySortFeature());
         registerFeature(new BoneMealFilterFeature());
         registerFeature(new SilkTouchSwitchFeature());
