@@ -2,6 +2,7 @@ package com.astral.asttweaks.feature.lavahighlight;
 
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
 import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluids;
@@ -19,6 +20,9 @@ final class LavaRenderHook {
                 new Material(Identifier.withDefaultNamespace("block/lava_flow")),
                 null,
                 new LavaTintSource(config));
-        FluidRenderingRegistry.register(Fluids.LAVA, Fluids.FLOWING_LAVA, lavaModel);
+        FluidRenderingRegistry.register(Fluids.LAVA, lavaModel);
+        // 26.3 までは流水が別の流体（flowing_lava）。26.4 で LAVA にまとまった
+        BuiltInRegistries.FLUID.getOptional(Identifier.withDefaultNamespace("flowing_lava"))
+                .ifPresent(flowing -> FluidRenderingRegistry.register(flowing, lavaModel));
     }
 }

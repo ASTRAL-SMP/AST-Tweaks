@@ -1,9 +1,8 @@
 package com.astral.asttweaks.util;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.KeyEvent;
+import org.lwjgl.sdl.SDLMouse;
 
 /**
  * キー・マウスボタンの押下状態の取得。
@@ -18,13 +17,11 @@ public final class KeyInput {
         return InputConstants.isKeyDown(code);
     }
 
+    /** button は SDL のボタン番号（左 1・中 2・右 3） */
     public static boolean isMouseDown(int button) {
-        if (button < 0) return false;
-        MouseHandler mouse = Minecraft.getInstance().mouseHandler;
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) return mouse.isLeftPressed();
-        if (button == InputConstants.MOUSE_BUTTON_RIGHT) return mouse.isRightPressed();
-        if (button == InputConstants.MOUSE_BUTTON_MIDDLE) return mouse.isMiddlePressed();
-        return false;
+        if (button < 1) return false;
+        // 26.4 で MouseHandler からボタンの押下状態が消えたので、バニラと同じく SDL から直接読む
+        return (SDLMouse.SDL_GetMouseState(null, null) & (1 << (button - 1))) != 0;
     }
 
     public static String keyName(int code) {

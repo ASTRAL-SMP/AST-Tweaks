@@ -51,4 +51,17 @@ public class LavaHighlightConfig {
         ModConfig.getInstance().lavaFlowingColor = color;
         ModConfig.getInstance().save();
     }
+
+    /** 溶岩ブロックに掛ける色（ARGB）。色を付けないときは白 */
+    public int tintColor(boolean isSource) {
+        if (!isEnabled()) {
+            return 0xFFFFFFFF;
+        }
+        if (isSource && isHighlightSource()) {
+            return getSourceColor() | 0xFF000000; // Force opaque alpha
+        } else if (!isSource && isHighlightFlowing()) {
+            return getFlowingColor() | 0xFF000000;
+        }
+        return 0xFFFFFFFF;
+    }
 }

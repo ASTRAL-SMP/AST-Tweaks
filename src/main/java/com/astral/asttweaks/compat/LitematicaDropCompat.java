@@ -279,9 +279,7 @@ public final class LitematicaDropCompat {
     private static void sendMessage(Component message) {
         Minecraft client = Minecraft.getInstance();
 
-        if (client.player != null) {
-            client.player.sendSystemMessage(message);
-        } else if (client.gui != null) {
+        if (client.gui != null) {
             McClient.systemMessage(message);
         }
     }

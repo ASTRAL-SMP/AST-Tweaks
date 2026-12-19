@@ -6,7 +6,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -92,12 +91,17 @@ public final class Gfx {
 
     /** 256x256 のテクスチャの一部を描く */
     public void texture(Identifier texture, int x, int y, int u, int v, int width, int height) {
-        g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, 256, 256);
+        GuiDraw.texture(g, texture, x, y, u, v, width, height);
+    }
+
+    /** GUI アトラスのスプライトを描く */
+    public void sprite(Identifier sprite, int x, int y, int width, int height) {
+        GuiDraw.sprite(g, sprite, x, y, width, height);
     }
 
     /** ウィジェットやリストを描く */
     public void widget(Renderable widget, int mouseX, int mouseY, float delta) {
-        widget.extractRenderState(g, mouseX, mouseY, delta);
+        GuiDraw.widget(g, widget, mouseX, mouseY, delta);
     }
 
     /** 画面の背景（暗転やダート）。26.1+ は Screen 側が描くので何もしない */

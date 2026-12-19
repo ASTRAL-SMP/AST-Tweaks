@@ -20,6 +20,8 @@ public class GitHubRelease {
     public static final String GAME_VERSION_MARKER = computeGameVersionMarker();
     // "mc26.1" must not match "mc26.10"
     private static final Pattern MARKER_PATTERN = Pattern.compile(Pattern.quote(GAME_VERSION_MARKER) + "(?![0-9])");
+    // 1.21.1 / 1.21.4 / 1.21.11 のように同じ系列の jar が複数あるので、完全一致する jar を先に探す
+    private static final Pattern EXACT_MARKER_PATTERN = Pattern.compile(Pattern.quote("mc" + minecraftVersion()) + "(?![0-9])");
 
     private String tag_name;
     private String name;
@@ -58,25 +60,40 @@ public class GitHubRelease {
     }
 
     public Optional<Asset> findJarAsset() {
+        List<Asset> exact = findJarAssets(EXACT_MARKER_PATTERN);
+        if (!exact.isEmpty()) {
+            return Optional.of(exact.get(0));
+        }
+        // 系列で 1 つしか jar が無いときだけ、パッチ番号違いの jar を使う
+        List<Asset> series = findJarAssets(MARKER_PATTERN);
+        return series.size() == 1 ? Optional.of(series.get(0)) : Optional.empty();
+    }
+
+    private List<Asset> findJarAssets(Pattern marker) {
         if (assets == null) {
-            return Optional.empty();
+            return List.of();
         }
         return assets.stream()
                 .filter(a -> a.getName() != null)
                 .filter(a -> {
                     String n = a.getName().toLowerCase(Locale.ROOT);
                     return n.endsWith(".jar")
-                            && MARKER_PATTERN.matcher(n).find()
+                            && marker.matcher(n).find()
                             && !n.contains("-sources") && !n.contains("-dev") && !n.contains("-javadoc");
                 })
-                .findFirst();
+                .toList();
+    }
+
+    private static String minecraftVersion() {
+        return FabricLoader.getInstance()
+                .getModContainer("minecraft")
+                .map(c -> c.getMetadata().getVersion().getFriendlyString())
+                .orElse("26.1")
+                .toLowerCase(Locale.ROOT);
     }
 
     private static String computeGameVersionMarker() {
-        String mcVersion = FabricLoader.getInstance()
-                .getModContainer("minecraft")
-                .map(c -> c.getMetadata().getVersion().getFriendlyString())
-                .orElse("26.1");
+        String mcVersion = minecraftVersion();
         String[] parts = mcVersion.split("\\.");
         String majorMinor = parts.length >= 2 ? parts[0] + "." + parts[1] : mcVersion;
         return "mc" + majorMinor.toLowerCase(Locale.ROOT);

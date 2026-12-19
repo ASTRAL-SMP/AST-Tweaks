@@ -4,6 +4,7 @@ import com.astral.asttweaks.ASTTweaks;
 import com.astral.asttweaks.util.McClient;
 import com.astral.asttweaks.util.gui.CompatScreen;
 import com.astral.asttweaks.util.gui.Gfx;
+import com.astral.asttweaks.util.gui.Widgets;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.components.Button;
@@ -137,10 +138,10 @@ public class NotepadScreen extends CompatScreen {
             if (isVisible) {
                 int visibleIndex = i - scrollOffset;
                 field.setY(editorY + EDITOR_PADDING + visibleIndex * LINE_HEIGHT);
-                field.visible = true;
+                Widgets.setVisible(field, true);
                 field.active = true;
             } else {
-                field.visible = false;
+                Widgets.setVisible(field, false);
                 field.active = false;
             }
         }

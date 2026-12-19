@@ -1,0 +1,36 @@
+package com.astral.asttweaks.util;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Set;
+import net.minecraft.SharedConstants;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
+
+/**
+ * NBT の読み書き。1.21.5 で値の取り出しが Optional / 既定値つきの形に変わった。
+ */
+public final class Nbt {
+    private Nbt() {}
+
+    public static CompoundTag parse(String text) throws CommandSyntaxException {
+        return TagParser.parseCompoundFully(text);
+    }
+
+    /** key の複合タグ。無ければ空のタグ */
+    public static CompoundTag compound(CompoundTag tag, String key) {
+        return tag.getCompoundOrEmpty(key);
+    }
+
+    public static String string(CompoundTag tag, String key, String fallback) {
+        return tag.getStringOr(key, fallback);
+    }
+
+    public static Set<String> keys(CompoundTag tag) {
+        return tag.keySet();
+    }
+
+    /** 今のバージョンのデータバージョン */
+    public static int dataVersion() {
+        return SharedConstants.getCurrentVersion().dataVersion().version();
+    }
+}

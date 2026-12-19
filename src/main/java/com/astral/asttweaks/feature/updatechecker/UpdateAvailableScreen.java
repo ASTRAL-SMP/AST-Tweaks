@@ -5,6 +5,7 @@ import com.astral.asttweaks.util.Links;
 import com.astral.asttweaks.util.McClient;
 import com.astral.asttweaks.util.gui.CompatScreen;
 import com.astral.asttweaks.util.gui.Gfx;
+import com.astral.asttweaks.util.gui.Widgets;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -93,15 +94,15 @@ public class UpdateAvailableScreen extends CompatScreen {
 
         if (updateButton != null) {
             updateButton.active = prompt;
-            updateButton.visible = !downloading;
+            Widgets.setVisible(updateButton, !downloading);
         }
         if (openPageButton != null) {
             openPageButton.active = !downloading;
-            openPageButton.visible = !downloading;
+            Widgets.setVisible(openPageButton, !downloading);
         }
         if (skipButton != null) {
             skipButton.active = prompt;
-            skipButton.visible = prompt;
+            Widgets.setVisible(skipButton, prompt);
         }
         if (laterButton != null) {
             laterButton.active = !downloading;

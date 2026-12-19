@@ -1,5 +1,6 @@
 package com.astral.asttweaks.feature.updatechecker;
 
+import com.astral.asttweaks.util.McClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
@@ -21,7 +22,7 @@ public class UpdateNotification {
 
         client.execute(() -> {
             if (client.player != null) {
-                client.player.sendSystemMessage(
+                McClient.systemMessage(
                         Component.translatable("message.asttweaks.updatechecker.chat.current", currentVersion)
                 );
             }
@@ -43,7 +44,7 @@ public class UpdateNotification {
         // Schedule on the main thread
         client.execute(() -> {
             if (client.player != null) {
-                client.player.sendSystemMessage(
+                McClient.systemMessage(
                         Component.translatable("message.asttweaks.updatechecker.chat.available", newVersion)
                 );
             }
@@ -64,7 +65,7 @@ public class UpdateNotification {
 
         client.execute(() -> {
             if (client.player != null) {
-                client.player.sendSystemMessage(
+                McClient.systemMessage(
                         Component.translatable("message.asttweaks.updatechecker.chat.available_named", modName, newVersion)
                 );
             }
@@ -82,7 +83,7 @@ public class UpdateNotification {
 
         client.execute(() -> {
             if (client.player != null) {
-                client.player.sendSystemMessage(
+                McClient.systemMessage(
                         Component.translatable("message.asttweaks.updatechecker.chat.uptodate")
                 );
             }
@@ -100,7 +101,7 @@ public class UpdateNotification {
 
         client.execute(() -> {
             if (client.player != null) {
-                client.player.sendSystemMessage(
+                McClient.systemMessage(
                         Component.translatable("message.asttweaks.updatechecker.chat.error")
                 );
             }

@@ -50,20 +50,6 @@ public class LavaFluidRenderHandler implements FluidRenderHandler {
     public int getFluidColor(@Nullable BlockAndTintGetter view,
                              @Nullable BlockPos pos,
                              FluidState state) {
-        // Return white (no tint) if feature is disabled
-        if (!config.isEnabled()) {
-            return 0xFFFFFFFF;
-        }
-
-        boolean isSource = state.isSource();
-
-        if (isSource && config.isHighlightSource()) {
-            return config.getSourceColor() | 0xFF000000; // Force opaque alpha
-        } else if (!isSource && config.isHighlightFlowing()) {
-            return config.getFlowingColor() | 0xFF000000;
-        }
-
-        // Default: white (no tint)
-        return 0xFFFFFFFF;
+        return config.tintColor(state.isSource());
     }
 }

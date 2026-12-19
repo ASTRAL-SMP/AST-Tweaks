@@ -11,7 +11,7 @@ import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 
 /**
  * 一部の Minecraft バージョンにしか無い機能の登録と設定画面への追加。
- * 1.19: Void Trade（1.20.1 以前）と Nvidium Chunk Fix（1.19.4 のみ）。
+ * 1.19: Void Trade（1.21.1 以前）と Nvidium Chunk Fix（1.19.4 のみ）。
  */
 public final class VersionFeatures {
     private VersionFeatures() {}
